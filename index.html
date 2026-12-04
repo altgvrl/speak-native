@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#4f46e5">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Speak Native · Gerçek hayat İngilizcesi</title>
+<style>
+:root{--bg:#f5f6fb;--card:#fff;--ink:#16182b;--mut:#6b7088;--line:#e5e7f0;--pri:#4f46e5;--pri2:#eef0ff;--ok:#16a34a;--okbg:#e8f8ee;--bad:#dc2626;--badbg:#fdecec;--warn:#d97706;--npc:#ffffff;--you:#4f46e5}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+.app{max-width:680px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
+header{position:sticky;top:0;z-index:5;background:rgba(245,246,251,.92);backdrop-filter:blur(10px);padding:14px 16px 10px;padding-top:max(14px,env(safe-area-inset-top));border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
+header h1{font-size:19px;margin:0;flex:1;letter-spacing:-.2px}
+header h1 small{display:block;font-size:12px;color:var(--mut);font-weight:500}
+.iconbtn{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:19px;background:var(--card);border:1px solid var(--line)}
+main{flex:1;padding:14px 16px 140px}
+.tabs{display:flex;gap:6px;padding:0 16px 12px;position:sticky;top:64px}
+.tab{padding:8px 14px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:14px;font-weight:600;color:var(--mut)}
+.tab.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.chips{display:flex;gap:6px;overflow-x:auto;margin:0 -16px 12px;padding:0 16px;scrollbar-width:none}
+.chip{white-space:nowrap;padding:6px 12px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:13px;font-weight:600;color:var(--mut)}
+.chip.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.grid{display:grid;gap:10px}
+.sc{display:flex;gap:12px;align-items:center;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;width:100%}
+.sc:active{transform:scale(.99)}
+.sc .ic{font-size:28px;width:48px;height:48px;border-radius:14px;background:var(--pri2);display:grid;place-items:center;flex:none}
+.sc .t{font-weight:700}
+.sc .m{font-size:12.5px;color:var(--mut)}
+.sc .st{margin-left:auto;font-size:13px;color:var(--warn);white-space:nowrap}
+.hero{background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;border-radius:18px;padding:16px;margin-bottom:14px}
+.hero b{font-size:17px}
+.hero p{margin:6px 0 0;font-size:14px;opacity:.92}
+.flag{font-size:11px;font-weight:700;padding:2px 6px;border-radius:6px;background:#eef;color:#334;margin-left:6px;vertical-align:2px}
+/* chat */
+.scene{background:#fff8e6;border:1px solid #f6e2a8;border-radius:14px;padding:12px 14px;font-size:14.5px;margin-bottom:14px}
+.scene b{display:block;margin-bottom:4px}
+.msg{display:flex;flex-direction:column;margin:10px 0;max-width:92%}
+.msg.npc{align-items:flex-start}
+.msg.you{align-items:flex-end;margin-left:auto}
+.who{font-size:12px;color:var(--mut);margin:0 6px 3px;font-weight:600}
+.bub{border-radius:18px;padding:10px 14px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.npc .bub{background:var(--npc);border:1px solid var(--line);border-top-left-radius:6px}
+.you .bub{background:var(--you);color:#fff;border-top-right-radius:6px}
+.en{font-size:17px;font-weight:600}
+.tr{font-size:14px;color:var(--mut);margin-top:4px}
+.you .tr{color:#dcdcff}
+.hideTR .tr{display:none}
+.tools{display:flex;gap:4px;margin-top:6px;flex-wrap:wrap}
+.tb{font-size:13px;padding:4px 9px;border-radius:999px;background:var(--pri2);color:var(--pri);font-weight:600}
+.you .tb{background:rgba(255,255,255,.18);color:#fff}
+.tip{margin-top:8px;font-size:13.5px;background:#f0fdf4;border:1px solid #c9efd6;color:#14532d;border-radius:10px;padding:7px 10px}
+.score{margin-top:6px;font-size:13px;font-weight:700}
+.typing{display:inline-flex;gap:4px;padding:12px 14px}
+.typing i{width:7px;height:7px;border-radius:50%;background:#bbb;animation:b 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes b{0%,60%,100%{transform:translateY(0);opacity:.5}30%{transform:translateY(-4px);opacity:1}}
+/* bottom panel */
+.panel .tr{font-size:13px;margin-top:2px}.panel .tools{margin-top:4px}.panel{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--card);border-top:1px solid var(--line);box-shadow:0 -8px 30px rgba(20,20,60,.08);padding:12px 16px;padding-bottom:max(14px,env(safe-area-inset-bottom));max-height:62vh;overflow-y:auto}
+.panel .in{max-width:680px;margin:0 auto}
+.ph{font-size:12px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+.opt{border:2px solid var(--line);border-radius:14px;padding:8px 11px;margin-bottom:8px;width:100%;text-align:left;display:block}
+.opt.sel{border-color:var(--pri);background:var(--pri2)}
+.opt .en{font-size:16px}
+.rec{display:flex;gap:10px;align-items:center;margin-top:6px}
+.mic{width:68px;height:68px;border-radius:50%;background:var(--pri);color:#fff;font-size:28px;display:grid;place-items:center;flex:none;box-shadow:0 6px 18px rgba(79,70,229,.35)}
+.mic.on{background:var(--bad);animation:p 1.2s infinite}
+@keyframes p{0%{box-shadow:0 0 0 0 rgba(220,38,38,.5)}70%{box-shadow:0 0 0 16px rgba(220,38,38,0)}100%{box-shadow:0 0 0 0 rgba(220,38,38,0)}}
+.hint{font-size:13.5px;color:var(--mut);flex:1}
+.heard{font-size:15px;margin-top:8px}
+.w-ok{color:var(--ok);font-weight:700}.w-bad{color:var(--bad);text-decoration:underline wavy;text-underline-offset:3px;font-weight:700}
+.res{border-radius:12px;padding:10px 12px;margin-top:10px;font-size:14.5px}
+.res.good{background:var(--okbg)}.res.mid{background:#fff7e6}.res.low{background:var(--badbg)}
+.row{display:flex;gap:8px;margin-top:10px}
+.btn{flex:1;padding:12px;border-radius:12px;font-weight:700;background:var(--pri);color:#fff;text-align:center}
+.btn.ghost{background:var(--pri2);color:var(--pri)}
+.btn.gray{background:#f1f2f6;color:var(--ink)}
+.small{font-size:13px;color:var(--mut)}
+input[type=text]{width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--line);font:inherit;font-size:16px}
+/* settings, phrases */
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.card h3{margin:0 0 10px;font-size:15px}
+label.f{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px;font-weight:600}
+select{width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);font:inherit;background:#fff}
+.seg{display:flex;background:#f1f2f6;border-radius:10px;padding:3px}
+.seg button{flex:1;padding:8px;border-radius:8px;font-size:14px;font-weight:600;color:var(--mut)}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.ph-row{padding:10px 0;border-bottom:1px solid var(--line)}
+.ph-row:last-child{border:0}
+.book{font-size:13.5px;color:var(--bad);text-decoration:line-through}
+.real{font-size:16.5px;font-weight:700;margin:2px 0}
+.warn{background:#fff3cd;border:1px solid #ffe08a;border-radius:12px;padding:10px 12px;font-size:14px;margin-bottom:12px}
+.end{text-align:center;padding:20px 10px}
+.end .big{font-size:54px}
+.end h2{margin:6px 0}
+.stars{font-size:30px;letter-spacing:4px;color:var(--warn)}
+.prog{height:5px;background:var(--line);border-radius:99px;overflow:hidden;margin:0 16px 0}
+.prog i{display:block;height:100%;background:var(--pri);transition:width .3s}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<script>
+// Scenario data. Line formats:
+//  ["n", "Speaker", "English", "Türkçe", "tip (optional)"]
+//  ["y", [["English option","Türkçe"], ...], "tip (optional)"]
+const SCENARIOS = [
+{id:"hotel-checkin",cat:"Seyahat",icon:"🏨",acc:"US",title:"Otel lobisi: Check-in",
+ scene:"New York'ta bir otelin lobisindesin. Resepsiyona yürüyorsun. Rezervasyonun 'Demir' adına.",
+ lines:[
+ ["n","Receptionist","Hi there, welcome in! Are you checking in?","Merhaba, hoş geldiniz! Giriş mi yapıyorsunuz?"],
+ ["y",[["Yeah, hi. I've got a reservation under Demir.","Evet, merhaba. Demir adına rezervasyonum var."],["Hi, yes. Checking in. It should be under Demir.","Merhaba, evet. Giriş yapacağım. Demir adına olması lazım."]],"Kitap: 'I have a reservation in the name of...' Gerçek hayat: 'I've got a reservation under...' (… adına)."],
+ ["n","Receptionist","Perfect. Can I grab your ID and the card you booked with?","Harika. Kimliğinizi ve rezervasyonda kullandığınız kartı alabilir miyim?","'grab' = almak/kapmak. Amerikalılar 'take' yerine sürekli kullanır: 'Can I grab...', 'Let's grab lunch'."],
+ ["y",[["Sure, here you go.","Tabii, buyrun."],["Yep, here you are.","Evet, buyrun."]],"'Here you go' = buyrun. Bir şey uzatırken söylenir."],
+ ["n","Receptionist","Awesome, thanks. So I've got you down for three nights, king bed, non-smoking. Does that sound right?","Süper, teşekkürler. Sizi üç gece, king yatak, sigara içilmeyen oda olarak görüyorum. Doğru mu?","'I've got you down for...' = sizi … olarak kaydettim/görüyorum."],
+ ["y",[["Yep, that's right.","Evet, doğru."],["That's right. Any chance I could get a room on a higher floor?","Doğru. Daha üst katta bir oda alma şansım var mı acaba?"]],"'Any chance I could...?' çok doğal ve kibar bir rica kalıbı: '…ebilir miyim acaba?'"],
+ ["n","Receptionist","Let me see what I can do. Okay, I can put you on the twelfth floor. It's got a great view.","Bakalım ne yapabilirim. Tamam, sizi 12. kata verebilirim. Manzarası harika."],
+ ["y",[["Oh, that'd be great. Thanks so much.","Oo, çok iyi olur. Çok teşekkürler."],["Perfect, I appreciate it.","Mükemmel, minnettarım."]],"'I appreciate it' = sağ olun/minnettarım. 'Thank you'dan biraz daha sıcak."],
+ ["n","Receptionist","No problem. Breakfast is from six-thirty to ten-thirty, just off the lobby, and the Wi-Fi password is on your key card sleeve.","Rica ederim. Kahvaltı 6:30 ile 10:30 arası, lobinin hemen yanında. Wi-Fi şifresi de anahtar kartın kılıfında yazıyor."],
+ ["y",[["Great. And what time is checkout?","Harika. Peki çıkış saat kaçta?"],["Got it. What time do I need to check out?","Anladım. Saat kaçta çıkış yapmam gerekiyor?"]],"'Got it' = anladım/tamamdır. Günlük hayatta 'I understand' yerine hep bu."],
+ ["n","Receptionist","Checkout's at eleven. If you need a little extra time, just give us a call down here.","Çıkış saat 11'de. Biraz daha zamana ihtiyacınız olursa aşağıya bizi aramanız yeterli."],
+ ["y",[["Will do. Thanks!","Tamamdır. Teşekkürler!"],["Sounds good, thanks for your help.","Tamam, yardımınız için teşekkürler."]],"'Will do' = öyle yaparım/tamamdır. Çok yaygın, kısa ve doğal."],
+ ["n","Receptionist","Elevators are right around the corner on your left. Enjoy your stay!","Asansörler köşeyi dönünce hemen solunuzda. İyi konaklamalar!"]
+]},
+{id:"hotel-problem",cat:"Seyahat",icon:"🛎️",acc:"UK",title:"Otel odası: Sorun bildirme",
+ scene:"Londra'da otel odandasın. Klima çalışmıyor. Telefonu alıp resepsiyonu arıyorsun.",
+ lines:[
+ ["n","Reception","Good evening, reception, Sophie speaking. How can I help?","İyi akşamlar, resepsiyon, ben Sophie. Nasıl yardımcı olabilirim?"],
+ ["y",[["Hi, I'm in room four-twelve. The air conditioning doesn't seem to be working.","Merhaba, 412 numaralı odadayım. Klima çalışmıyor gibi görünüyor."],["Hiya, this is room four-twelve. I think the air con's broken.","Merhaba, 412 numaralı oda. Sanırım klima bozuk."]],"'doesn't seem to be working' kibar şikâyet kalıbı. 'Hiya' İngiltere'de samimi 'merhaba'."],
+ ["n","Reception","Oh, I'm so sorry about that. I'll send someone up to have a look straight away.","Ah, bunun için çok üzgünüm. Hemen birini bakmaya gönderiyorum.","'straight away' = hemen (İngiliz). Amerikalı 'right away' der."],
+ ["y",[["Thanks. Also, could I get a couple of extra towels?","Teşekkürler. Bir de birkaç ekstra havlu alabilir miyim?"],["Lovely, thank you. And could you send up some extra towels as well?","Çok iyi, teşekkürler. Birkaç ekstra havlu da gönderebilir misiniz?"]],"'a couple of' = birkaç (tam iki olmak zorunda değil)."],
+ ["n","Reception","Of course, no problem at all. Is there anything else I can do for you?","Tabii ki, hiç sorun değil. Sizin için yapabileceğim başka bir şey var mı?"],
+ ["y",[["Actually, is there any chance of a late checkout tomorrow?","Aslında, yarın geç çıkış yapma şansım var mı?"],["Yeah, one more thing. Would it be possible to check out a bit later tomorrow?","Evet, bir şey daha. Yarın biraz daha geç çıkış yapmak mümkün olur mu?"]],"'Actually' cümle başında 'aslında/bu arada' anlamında çok kullanılır."],
+ ["n","Reception","Let me just check. Yes, we can do half twelve for you. Is that alright?","Bir bakayım. Evet, size 12:30'u verebiliriz. Uygun mu?","'half twelve' = 12:30 (İngiliz). Amerikalı 'twelve-thirty' der."],
+ ["y",[["Brilliant, that's perfect. Cheers.","Harika, mükemmel. Sağ olun."],["That's great, thanks so much.","Çok iyi, çok teşekkürler."]],"'Cheers' İngiltere'de 'teşekkürler' anlamına da gelir, sadece kadeh kaldırırken değil."],
+ ["n","Reception","Lovely. Someone will be up in about ten minutes. Have a good evening.","Çok güzel. Yaklaşık on dakika içinde biri yukarıda olur. İyi akşamlar."]
+]},
+{id:"airport-checkin",cat:"Seyahat",icon:"✈️",acc:"US",title:"Havalimanı: Check-in kontuarı",
+ scene:"JFK havalimanındasın, Chicago uçuşun için check-in kontuarındasın. Bir valizin var.",
+ lines:[
+ ["n","Agent","Next in line, please! Hi, where are we flying to today?","Sıradaki lütfen! Merhaba, bugün nereye uçuyoruz?","Görevliler 'we' der: 'where are we flying' — samimi olmak için."],
+ ["y",[["Hi, I'm flying to Chicago.","Merhaba, Chicago'ya uçuyorum."],["Chicago. Here's my passport.","Chicago. Pasaportum burada."]]],
+ ["n","Agent","Great. Are you checking any bags today?","Harika. Bugün bagaj veriyor musunuz?"],
+ ["y",[["Just the one.","Sadece bir tane."],["Yeah, I've got one bag to check.","Evet, vereceğim bir valizim var."]],"'Just the one' = sadece bir tane. Çok doğal kısa cevap."],
+ ["n","Agent","Go ahead and pop it on the scale for me. Any lithium batteries or power banks in there?","Buyrun, teraziye koyun. İçinde lityum pil ya da powerbank var mı?","'Go ahead and...' = buyrun …yapın. 'pop it on' = (hızlıca) koyun."],
+ ["y",[["No, my power bank's in my carry-on.","Hayır, powerbank'im el bagajımda."],["Nope, nothing like that.","Hayır, öyle bir şey yok."]],"'carry-on' = el bagajı (US). İngiliz 'hand luggage' der."],
+ ["n","Agent","Perfect. Do you have a seat preference? Window or aisle?","Mükemmel. Koltuk tercihiniz var mı? Cam kenarı mı koridor mu?"],
+ ["y",[["Aisle, if possible.","Mümkünse koridor."],["Could I get a window seat?","Cam kenarı alabilir miyim?"]],"'aisle' okunuşu: 'ayl' — s harfi okunmaz!"],
+ ["n","Agent","Okay, you're all set. Boarding starts at two-fifteen from gate B twenty-two. Have a good flight!","Tamam, her şey hazır. Biniş 14:15'te B22 kapısından başlıyor. İyi uçuşlar!","'You're all set' = her şey tamam, hazırsınız. Her yerde duyarsınız."],
+ ["y",[["Thanks so much!","Çok teşekkürler!"],["Thank you, have a good one!","Teşekkürler, iyi günler!"]],"'Have a good one' = iyi günler/iyi akşamlar. Saatten bağımsız, çok Amerikan."]
+]},
+{id:"immigration",cat:"Seyahat",icon:"🛂",acc:"US",title:"Pasaport kontrolü",
+ scene:"ABD'ye indin, pasaport kontrolündesin. Memur sorular soruyor. Kısa ve net cevap ver.",
+ lines:[
+ ["n","Officer","Next. Passport, please. What's the purpose of your visit?","Sıradaki. Pasaport lütfen. Ziyaretinizin amacı nedir?"],
+ ["y",[["I'm here on business.","İş için buradayım."],["Just tourism. I'm here on vacation.","Sadece turizm. Tatil için buradayım."]],"'on business' / 'on vacation' kalıpları. İngiliz 'on holiday' der."],
+ ["n","Officer","How long are you planning to stay?","Ne kadar kalmayı planlıyorsunuz?"],
+ ["y",[["About a week.","Yaklaşık bir hafta."],["Ten days. I fly back on the twentieth.","On gün. Ayın yirmisinde dönüyorum."]]],
+ ["n","Officer","Where are you staying?","Nerede kalıyorsunuz?"],
+ ["y",[["At a hotel downtown.","Şehir merkezinde bir otelde."],["I'm staying with a friend in Brooklyn.","Brooklyn'de bir arkadaşımda kalıyorum."]],"'downtown' = şehir merkezi (US)."],
+ ["n","Officer","What do you do for work?","Ne iş yapıyorsunuz?","'What do you do?' tek başına da 'Ne iş yapıyorsun?' demektir."],
+ ["y",[["I'm a sales manager at a tech company.","Bir teknoloji şirketinde satış müdürüyüm."],["I work in finance.","Finans sektöründe çalışıyorum."]],"Mesleği söylerken 'I work in...' (sektör) çok doğal."],
+ ["n","Officer","Okay. Put your right four fingers on the scanner. Now your thumb. And look at the camera.","Tamam. Sağ elinizin dört parmağını tarayıcıya koyun. Şimdi başparmağınızı. Ve kameraya bakın."],
+ ["y",[["Sure.","Tabii."],["Like this?","Böyle mi?"]]],
+ ["n","Officer","Alright, you're good to go. Welcome to the United States.","Tamam, geçebilirsiniz. Amerika Birleşik Devletleri'ne hoş geldiniz.","'You're good to go' = hazırsınız/geçebilirsiniz."],
+ ["y",[["Thank you, have a good day!","Teşekkürler, iyi günler!"],["Thanks!","Teşekkürler!"]]]
+]},
+{id:"lost-luggage",cat:"Seyahat",icon:"🧳",acc:"UK",title:"Kayıp bagaj",
+ scene:"Heathrow'a indin ama valizin bant üzerinde çıkmadı. Kayıp bagaj ofisine gidiyorsun.",
+ lines:[
+ ["n","Agent","Hi there, how can I help?","Merhaba, nasıl yardımcı olabilirim?"],
+ ["y",[["Hi, my suitcase didn't come out on the belt.","Merhaba, valizim banttan çıkmadı."],["Hi, I think my luggage has gone missing.","Merhaba, sanırım bagajım kayboldu."]],"'gone missing' = kaybolmak (İngilizler çok kullanır)."],
+ ["n","Agent","Oh no, sorry to hear that. Which flight were you on?","Ah hayır, buna üzüldüm. Hangi uçuştaydınız?"],
+ ["y",[["The Istanbul flight, TK nineteen eighty.","İstanbul uçuşu, TK1980."],["I just came in from Istanbul.","Az önce İstanbul'dan geldim."]]],
+ ["n","Agent","Can you describe the bag for me?","Çantayı bana tarif edebilir misiniz?"],
+ ["y",[["It's a large black suitcase with a red tag on the handle.","Büyük siyah bir valiz, sapında kırmızı bir etiket var."],["It's a medium-sized grey one, hard shell, with wheels.","Orta boy, gri, sert kabuklu, tekerlekli."]]],
+ ["n","Agent","Right, I can see it's still in Istanbul. It should be on the next flight, arriving tonight.","Tamam, hâlâ İstanbul'da olduğunu görüyorum. Bir sonraki uçuşla, bu akşam gelmesi lazım."],
+ ["y",[["Can you have it delivered to my hotel?","Otelime teslim ettirebilir misiniz?"],["Is there any way you could send it to my hotel?","Otelime göndermenizin bir yolu var mı?"]],"'have something delivered' = bir şeyi teslim ettirmek (yaptırma yapısı)."],
+ ["n","Agent","Absolutely. Just fill in this form with the address and a phone number, and we'll drop it off tomorrow morning.","Kesinlikle. Bu formu adres ve telefon numarasıyla doldurun, yarın sabah bırakırız.","'fill in' (UK) = 'fill out' (US) = formu doldurmak."],
+ ["y",[["Brilliant. And in the meantime, can I claim for essentials?","Harika. Bu arada, temel ihtiyaçlarım için masraf talep edebilir miyim?"],["Okay, thanks. Do I get a reference number?","Tamam, teşekkürler. Bir referans numarası alacak mıyım?"]],"'in the meantime' = bu arada/o zamana kadar."],
+ ["n","Agent","Yes, keep your receipts and you can claim them back. Here's your reference number.","Evet, fişlerinizi saklayın, parasını geri talep edebilirsiniz. Referans numaranız bu."]
+]},
+{id:"taxi",cat:"Seyahat",icon:"🚕",acc:"US",title:"Uber / Taksi",
+ scene:"Havalimanından Uber çağırdın. Araba geldi, şoför camı açıyor.",
+ lines:[
+ ["n","Driver","Hey, are you Altug?","Selam, Altuğ siz misiniz?"],
+ ["y",[["Yep, that's me.","Evet, benim."],["That's me. Can I put my bag in the trunk?","Benim. Çantamı bagaja koyabilir miyim?"]],"'trunk' = bagaj (US). İngiliz 'boot' der."],
+ ["n","Driver","Sure, hop in. Heading to the Hyatt downtown, right?","Tabii, atlayın. Merkezdeki Hyatt'a gidiyoruz, değil mi?","'hop in' = atla/bin (samimi)."],
+ ["y",[["That's right. How long will it take, roughly?","Doğru. Aşağı yukarı ne kadar sürer?"],["Yeah. Is traffic bad right now?","Evet. Şu an trafik kötü mü?"]],"'roughly' = aşağı yukarı, yaklaşık."],
+ ["n","Driver","Not too bad. Maybe twenty, twenty-five minutes.","Çok kötü değil. Belki yirmi, yirmi beş dakika."],
+ ["y",[["Perfect. Mind if I charge my phone?","Harika. Telefonumu şarj etsem sorun olur mu?"],["Cool. Do you have a charger I could use?","Güzel. Kullanabileceğim bir şarj aletiniz var mı?"]],"'Mind if I...?' = …sam sorun olur mu? Cevap 'No, go ahead' (hayır, buyrun) olur — 'no' = sorun yok!"],
+ ["n","Driver","Go for it. The cable's right there.","Buyrun. Kablo hemen orada."],
+ ["y",[["Could you drop me off at the side entrance?","Beni yan girişte bırakabilir misiniz?"],["You can just drop me off here, that's fine.","Beni burada bırakabilirsiniz, sorun yok."]],"'drop someone off' = birini bir yere bırakmak. 'pick up' = almak."],
+ ["n","Driver","No problem. Here we are.","Sorun değil. İşte geldik."],
+ ["y",[["Thanks, have a good one!","Teşekkürler, iyi günler!"],["Appreciate it, take care!","Sağ olun, kendinize iyi bakın!"]],"'Appreciate it' = sağ ol (I'm atlanmış hali, çok yaygın)."]
+]},
+{id:"coffee",cat:"Yeme-İçme",icon:"☕",acc:"US",title:"Kahve siparişi",
+ scene:"Sabah, kalabalık bir kahve dükkanındasın. Sıra sende.",
+ lines:[
+ ["n","Barista","Hi! What can I get started for you?","Merhaba! Size ne hazırlayalım?"],
+ ["y",[["Can I get a medium iced latte?","Orta boy buzlu latte alabilir miyim?"],["Hi, could I get a large coffee, please?","Merhaba, büyük bir kahve alabilir miyim lütfen?"]],"Kitap: 'I would like a coffee.' Gerçek: 'Can I get a...?' Amerikalılar siparişi hep böyle verir."],
+ ["n","Barista","Sure thing. What kind of milk would you like?","Tabii. Nasıl bir süt istersiniz?","'Sure thing' = tabii, olur."],
+ ["y",[["Oat milk, please.","Yulaf sütü lütfen."],["Just regular is fine.","Normal olsun, yeterli."]]],
+ ["n","Barista","Anything else for you?","Başka bir şey?"],
+ ["y",[["That's it, thanks.","Bu kadar, teşekkürler."],["Can I also get a blueberry muffin?","Bir de yaban mersinli muffin alabilir miyim?"]],"'That's it' = bu kadar. Kısa ve doğal."],
+ ["n","Barista","For here or to go?","Burada mı, götürmek için mi?"],
+ ["y",[["To go, please.","Götürmek için lütfen."],["For here.","Burada."]],"'to go' (US) = paket. İngiliz 'takeaway' der: 'Eat in or take away?'"],
+ ["n","Barista","And what's the name for the order?","Sipariş hangi isimle olsun?"],
+ ["y",[["It's Al. A-L.","Al. A-L."],["Altug. A-L-T-U-G.","Altuğ. A-L-T-U-G."]],"Uzun isimlerde kısa bir 'coffee name' kullanmak çok yaygın."],
+ ["n","Barista","Perfect. That'll be six seventy-five. You can tap whenever you're ready.","Harika. 6,75 dolar. Hazır olduğunuzda kartı okutabilirsiniz.","Fiyatlar 'six seventy-five' diye söylenir; 'six dollars and seventy-five cents' denmez."],
+ ["y",[["Here you go.","Buyrun."],["Thanks!","Teşekkürler!"]]],
+ ["n","Barista","You're all set. It'll be ready at the end of the counter.","Tamamdır. Tezgâhın sonunda hazır olacak."]
+]},
+{id:"restaurant",cat:"Yeme-İçme",icon:"🍽️",acc:"US",title:"Restoranda akşam yemeği",
+ scene:"Bir arkadaşınla Amerikan restoranındasın. Garson masanıza geliyor.",
+ lines:[
+ ["n","Server","Hi guys, how's it going tonight? Can I start you off with something to drink?","Merhaba, bu akşam nasılsınız? İçecek bir şeyle başlayalım mı?","'you guys' kadın erkek herkese denir. 'How's it going?' = nasıl gidiyor/nasılsınız."],
+ ["y",[["Good, thanks. Could I just get a sparkling water for now?","İyiyiz, teşekkürler. Şimdilik sadece maden suyu alabilir miyim?"],["Doing well, thanks! Can we see the drinks menu?","İyiyiz, teşekkürler! İçecek menüsünü görebilir miyiz?"]],"'How's it going?' sorusuna 'Good, thanks' yeterli. Uzun cevap beklenmez."],
+ ["n","Server","You got it. Are you ready to order, or do you need a few more minutes?","Tabii. Sipariş vermeye hazır mısınız, yoksa birkaç dakika daha mı lazım?","'You got it' = tamamdır/hemen."],
+ ["y",[["I think we're ready.","Sanırım hazırız."],["Could we have a couple more minutes?","Birkaç dakika daha alabilir miyiz?"]]],
+ ["n","Server","Alright, what are we having tonight?","Peki, bu akşam ne alıyoruz?"],
+ ["y",[["I'll have the salmon, please.","Ben somon alayım lütfen."],["Could I get the steak, medium rare?","Bifteği orta az pişmiş alabilir miyim?"]],"'I'll have the...' sipariş için en doğal kalıp. 'the' kullan: menüdeki o yemek."],
+ ["n","Server","Great choice. That comes with a side. Fries, salad, or mashed potatoes?","Harika seçim. Yanında garnitür geliyor. Patates kızartması, salata ya da patates püresi?"],
+ ["y",[["Salad, please, with the dressing on the side.","Salata lütfen, sosu ayrı olsun."],["Fries, please.","Patates kızartması lütfen."]],"'on the side' = ayrı kapta. Çok kullanışlı!"],
+ ["n","Server","How is everything tasting?","Her şeyin tadı nasıl?"],
+ ["y",[["It's great, thanks.","Harika, teşekkürler."],["Everything's delicious.","Her şey çok lezzetli."]]],
+ ["n","Server","Can I get you guys anything else? Any dessert?","Başka bir şey getireyim mi? Tatlı?"],
+ ["y",[["I'm good, thanks. Could we get the check, please?","Ben iyiyim, teşekkürler. Hesabı alabilir miyiz lütfen?"],["We're all set. Can we split the check?","Biz tamamız. Hesabı bölebilir miyiz?"]],"'I'm good' = istemem, teşekkürler. Hesap US'de 'check', UK'de 'bill'. ABD'de %18-20 bahşiş normaldir."],
+ ["n","Server","Sure, no rush. I'll bring that right over.","Tabii, acelesi yok. Hemen getiriyorum."]
+]},
+{id:"pub",cat:"Yeme-İçme",icon:"🍺",acc:"UK",title:"İngiliz pub'ı",
+ scene:"Londra'da bir pub'dasın. İngiltere'de masaya servis yoktur, bara gidip sipariş verirsin.",
+ lines:[
+ ["n","Bartender","Alright? What can I get you?","Selam, ne alırsın?","'Alright?' İngiltere'de 'merhaba/naber' demek. 'İyi misin?' diye sormuyor! Cevap: 'Yeah, good thanks.'"],
+ ["y",[["Yeah, good thanks. Can I get a pint of lager, please?","İyiyim, sağ ol. Bir pint bira alabilir miyim lütfen?"],["Alright? Could I have a pint of whatever's on tap?","Selam. Fıçıda ne varsa ondan bir pint alabilir miyim?"]]],
+ ["n","Bartender","Sure. Any particular one?","Tabii. Özellikle bir tane var mı?"],
+ ["y",[["Whatever you'd recommend.","Siz ne önerirseniz."],["What have you got?","Neler var?"]],"'What have you got?' (UK) = 'What do you have?' (US)."],
+ ["n","Bartender","Try the Hells, it's lovely. Anything else?","Hells'i dene, çok güzel. Başka bir şey?","İngilizler 'lovely'yi her şey için kullanır: güzel, hoş, harika."],
+ ["y",[["And a packet of crisps, please. Salt and vinegar.","Bir de bir paket cips lütfen. Tuzlu sirkeli."],["That's all, thanks.","Bu kadar, teşekkürler."]],"UK 'crisps' = cips. UK 'chips' = patates kızartması!"],
+ ["n","Bartender","That's eleven fifty, mate.","On bir elli, dostum.","'mate' = dostum/kardeşim. Çok yaygın, samimi."],
+ ["y",[["Can I pay by card?","Kartla ödeyebilir miyim?"],["Is contactless okay?","Temassız olur mu?"]]],
+ ["n","Bartender","Yeah, just tap there.","Evet, şuraya okut."],
+ ["y",[["Cheers, mate.","Sağ ol, dostum."],["Cheers!","Sağ ol!"]],"'Cheers' = teşekkürler (UK). Barda bunu söylemek çok doğal."]
+]},
+{id:"team-lunch",cat:"İş",icon:"🥗",acc:"US",title:"Şirkette öğle yemeği",
+ scene:"Yeni işinde ikinci haftan. Şirket yemekhanesinde oturuyorsun, iş arkadaşın Sarah yanına geliyor.",
+ lines:[
+ ["n","Sarah","Hey! Mind if I join you?","Selam! Sana katılsam sorun olur mu?"],
+ ["y",[["Not at all, grab a seat.","Hiç olmaz, otur."],["Of course, go for it.","Tabii ki, buyur."]],"'Mind if I...?' sorusuna 'Not at all' = hiç sorun değil."],
+ ["n","Sarah","So how are you settling in? It's been, what, two weeks?","Eee, alışabildin mi? Ne oldu, iki hafta mı?","'settle in' = yeni bir yere alışmak, yerleşmek."],
+ ["y",[["Yeah, about two weeks. Everyone's been really welcoming.","Evet, yaklaşık iki hafta. Herkes çok sıcak karşıladı."],["Pretty good, honestly. Still learning where everything is.","Açıkçası gayet iyi. Hâlâ her şeyin nerede olduğunu öğreniyorum."]]],
+ ["n","Sarah","Glad to hear it. What do you think of the food here?","Sevindim. Buranın yemekleri hakkında ne düşünüyorsun?"],
+ ["y",[["Honestly, it's better than I expected.","Açıkçası beklediğimden iyi."],["It's not bad. The pasta's pretty good.","Fena değil. Makarna gayet iyi."]],"'pretty good' = gayet iyi. 'pretty' burada 'oldukça' demek."],
+ ["n","Sarah","Ha, wait till Friday. It's taco day. It's kind of a big deal around here.","Ha, cumaya kadar bekle. Taco günü. Burada oldukça önemli bir olay.","'a big deal' = önemli bir olay/mesele."],
+ ["y",[["Good to know. I'll make sure I don't miss it.","Bunu bilmek iyi oldu. Kaçırmamaya dikkat ederim."],["Nice, I'm looking forward to it.","Güzel, sabırsızlanıyorum."]]],
+ ["n","Sarah","So what were you doing before you joined us?","Peki bize katılmadan önce ne yapıyordun?"],
+ ["y",[["I was in sales at a logistics company back in Istanbul.","İstanbul'da bir lojistik şirketinde satıştaydım."],["I was a project manager at a startup back home.","Memlekette bir girişimde proje yöneticisiydim."]],"'back in...' / 'back home' = memlekette, geldiğim yerde."],
+ ["n","Sarah","Oh nice, I've always wanted to go to Istanbul.","Aa güzel, hep İstanbul'a gitmek istemişimdir."],
+ ["y",[["You should totally go. Let me know and I'll give you some tips.","Kesinlikle gitmelisin. Haber ver, sana tavsiyeler veririm."],["You'd love it. The food alone is worth the trip.","Bayılırsın. Sadece yemekleri için bile gitmeye değer."]],"'totally' = kesinlikle (çok Amerikan, samimi)."],
+ ["n","Sarah","Deal! Anyway, I've got a call at one, so I'd better head back.","Anlaştık! Neyse, saat birde bir görüşmem var, dönsem iyi olacak.","'I'd better' = …sem iyi olur. 'head back' = geri dönmek."],
+ ["y",[["No worries. Catch you later!","Sorun değil. Sonra görüşürüz!"],["Sure, see you around.","Tabii, görüşürüz."]],"'No worries' = sorun değil/dert etme."]
+]},
+{id:"client-lunch",cat:"İş",icon:"🤝",acc:"US",title:"Müşteriyle iş yemeği",
+ scene:"Önemli bir müşterin Mark'la öğle yemeğindesin. Amacın sözleşmeyi bir yıl uzatmak.",
+ lines:[
+ ["n","Mark","Thanks for setting this up. This place is great.","Bunu ayarladığın için teşekkürler. Burası harika.","'set up' = ayarlamak, organize etmek."],
+ ["y",[["My pleasure. I've heard great things about it.","Benim için zevk. Burası hakkında çok iyi şeyler duymuştum."],["Of course. Thanks for making the time.","Ne demek. Zaman ayırdığın için teşekkürler."]],"'Thanks for making the time' iş dünyasında çok profesyonel ve sıcak."],
+ ["n","Mark","The steak's supposed to be excellent, if you're into that.","Bifteği mükemmelmiş diyorlar, eğer seversen.","'be into something' = bir şeyi sevmek, ilgilenmek."],
+ ["y",[["Sounds good. I think I'll go with that.","Kulağa iyi geliyor. Sanırım onu alacağım."],["I'm more of a fish person, but it sounds great.","Ben daha çok balık severim ama kulağa harika geliyor."]],"'I'll go with...' = …'i seçeyim. 'I'm more of a ... person' = daha çok … severim."],
+ ["n","Mark","So, how are things on your end?","Eee, senin tarafta işler nasıl?","'on your end' = senin tarafında."],
+ ["y",[["Pretty good, actually. We've had a strong quarter.","Aslında gayet iyi. Güçlü bir çeyrek geçirdik."],["Busy, but in a good way.","Yoğun, ama iyi anlamda."]]],
+ ["n","Mark","Glad to hear it. So, what did you want to talk about?","Sevindim. Peki, ne hakkında konuşmak istiyordun?"],
+ ["y",[["I wanted to touch base about the contract. We'd love to extend it for another year.","Sözleşme konusunda bir görüşmek istedim. Bir yıl daha uzatmayı çok isteriz."],["Well, our contract is up in March, and we'd like to renew it.","Sözleşmemiz Mart'ta bitiyor, yenilemek istiyoruz."]],"'touch base' = kısaca görüşmek, iletişime geçmek. 'is up' = (süresi) dolmak."],
+ ["n","Mark","I'm open to it. Send me the details and I'll run it by my team.","Buna açığım. Detayları gönder, ekibime bir danışayım.","'run it by someone' = birine danışmak, fikrini almak."],
+ ["y",[["Great. I'll send it over by the end of the week.","Harika. Hafta sonuna kadar gönderirim."],["Perfect. I'll get it to you by Friday.","Mükemmel. Cumaya kadar sana ulaştırırım."]]],
+ ["n","Mark","Sounds like a plan. Should we get the check?","Plan gibi. Hesabı isteyelim mi?","'Sounds like a plan' = anlaştık/olur."],
+ ["y",[["Let me get this one.","Bunu ben alayım."],["This one's on me.","Bu benden."]],"Hesabı ödemeyi teklif etmenin en doğal iki yolu."]
+]},
+{id:"meeting",cat:"İş",icon:"📊",acc:"US",title:"Ekip toplantısı",
+ scene:"Haftalık ekip toplantısındasın (Zoom). Yöneticin Lisa senden proje güncellemesi istiyor.",
+ lines:[
+ ["n","Lisa","Okay, let's get started. Thanks for jumping on, everyone. Can you give us a quick update on your project?","Tamam, başlayalım. Katıldığınız için teşekkürler. Projen hakkında kısa bir güncelleme verebilir misin?","'jump on (a call)' = toplantıya/görüşmeye katılmak."],
+ ["y",[["Sure. So, we're on track for the launch next month.","Tabii. Gelecek ayki lansman için yolundayız."],["Sure. Quick update: we're about eighty percent done.","Tabii. Kısa bir güncelleme: yaklaşık yüzde seksen bitti."]],"'on track' = planlandığı gibi gidiyor. Cümleye 'So,' ile başlamak çok doğal."],
+ ["n","Lisa","Great. Any blockers?","Harika. Engel var mı?","'blocker' = işi durduran engel. Ofislerde çok yaygın."],
+ ["y",[["Just one. We're still waiting on sign-off from legal.","Sadece bir tane. Hâlâ hukuk biriminin onayını bekliyoruz."],["Not really, everything's moving along.","Pek yok, her şey ilerliyor."]],"'sign-off' = resmi onay. 'waiting on' = beklemek (US)."],
+ ["n","Lisa","Okay, I'll follow up with them. Can you have the numbers ready by Thursday?","Tamam, onlarla ben takip ederim. Rakamları perşembeye hazır edebilir misin?"],
+ ["y",[["Thursday might be tight. Could we push it to Friday?","Perşembe biraz sıkışık olabilir. Cumaya erteleyebilir miyiz?"],["Yeah, that works.","Evet, uyar."]],"'tight' = (zaman) sıkışık. 'push it to' = …'e ertelemek."],
+ ["n","Lisa","Friday works. Just make sure it's before noon.","Cuma olur. Sadece öğleden önce olsun."],
+ ["y",[["Will do.","Tamamdır."],["Got it. I'll have it to you by noon.","Anladım. Öğlene kadar sende olur."]]],
+ ["n","Lisa","Does anyone have anything else?","Başka söyleyecek olan var mı?"],
+ ["y",[["Just a quick one. Can we circle back to the budget next week?","Kısa bir şey. Bütçe konusuna haftaya tekrar dönebilir miyiz?"],["Sorry, could you repeat the deadline? I didn't quite catch it.","Pardon, son tarihi tekrarlayabilir misin? Tam anlayamadım."]],"'circle back' = bir konuya sonra tekrar dönmek. 'I didn't catch that' = duyamadım/anlayamadım."],
+ ["n","Lisa","Good call. Let's put it on the agenda. Thanks, everyone.","İyi fikir. Gündeme ekleyelim. Herkese teşekkürler.","'Good call' = iyi karar/iyi fikir."]
+]},
+{id:"phone-call",cat:"İş",icon:"📞",acc:"UK",title:"Telefonla randevu ayarlama",
+ scene:"Londra'daki bir şirketi arıyorsun. Satış müdürü James Wilson'la toplantı ayarlamak istiyorsun.",
+ lines:[
+ ["n","Receptionist","Good morning, Harper and Co, Emma speaking.","Günaydın, Harper and Co, ben Emma."],
+ ["y",[["Hi, could I speak to James Wilson, please?","Merhaba, James Wilson'la görüşebilir miyim lütfen?"],["Hi there, I'm trying to reach James Wilson.","Merhaba, James Wilson'a ulaşmaya çalışıyorum."]]],
+ ["n","Receptionist","May I ask who's calling?","Kim arıyor diyeyim?"],
+ ["y",[["It's Altug Demir from Nova Logistics.","Nova Logistics'ten Altuğ Demir."],["Yes, this is Altug from Nova Logistics.","Evet, ben Nova Logistics'ten Altuğ."]],"Telefonda 'I am Altug' denmez! 'It's Altug' ya da 'This is Altug' denir."],
+ ["n","Receptionist","I'm afraid he's in a meeting at the moment. Can I take a message?","Maalesef şu an toplantıda. Mesaj bırakmak ister misiniz?","'I'm afraid...' = maalesef (kibar İngiliz kalıbı)."],
+ ["y",[["Yes, please. Could you ask him to give me a ring back?","Evet lütfen. Beni geri aramasını söyleyebilir misiniz?"],["Actually, I'd like to set up a meeting with him next week.","Aslında, onunla gelecek hafta bir toplantı ayarlamak istiyorum."]],"'give someone a ring' = birini telefonla aramak (UK)."],
+ ["n","Receptionist","Of course. I can see he's free on Tuesday at ten or Wednesday afternoon.","Tabii. Salı saat onda ya da çarşamba öğleden sonra müsait görünüyor."],
+ ["y",[["Tuesday at ten works for me.","Salı saat on bana uyar."],["Wednesday afternoon would be better, if that's alright.","Sorun olmazsa çarşamba öğleden sonra daha iyi olur."]],"'works for me' = bana uyar. Randevularda en çok kullanılan kalıp."],
+ ["n","Receptionist","Lovely, I've put you in. Could I take a contact number?","Çok güzel, sizi yazdım. Bir iletişim numarası alabilir miyim?"],
+ ["y",[["Sure, it's oh-seven-seven, double four, five, six, eight.","Tabii, 077 44 568."],["Of course. I'll email it over as well, just in case.","Tabii. Her ihtimale karşı e-postayla da göndereceğim."]],"Numaralarda 0 = 'oh', 44 = 'double four' diye okunur."],
+ ["n","Receptionist","Perfect. Thanks for calling. Have a lovely day.","Mükemmel. Aradığınız için teşekkürler. İyi günler."]
+]},
+{id:"shopping",cat:"Günlük",icon:"🛍️",acc:"US",title:"Mağazada alışveriş",
+ scene:"Bir giyim mağazasındasın. Beğendiğin bir ceket var ama bedeni olmayabilir.",
+ lines:[
+ ["n","Sales assistant","Hi there! Are you finding everything okay?","Merhaba! Her şeyi bulabiliyor musunuz?"],
+ ["y",[["I'm just looking, thanks.","Sadece bakıyorum, teşekkürler."],["Actually, do you have this in a medium?","Aslında, bunun medium'u var mı?"]],"'I'm just looking' / 'Just browsing' = sadece bakıyorum."],
+ ["n","Sales assistant","Let me check in the back for you. Here you go! The fitting rooms are right over there.","Arkada sizin için bakayım. Buyrun! Deneme kabinleri hemen şurada."],
+ ["y",[["Thanks. It's a little tight. Do you have it in a large?","Teşekkürler. Biraz dar. Large'ı var mı?"],["Perfect, it fits really well.","Mükemmel, tam oldu."]],"'It fits' = tam oldu. 'It's a little tight/loose' = biraz dar/bol."],
+ ["n","Sales assistant","Good news, it's also twenty percent off today.","İyi haber, bugün ayrıca yüzde yirmi indirimli."],
+ ["y",[["Oh, nice! I'll take it.","Aa, güzel! Alıyorum."],["Great. Do you take Apple Pay?","Harika. Apple Pay kabul ediyor musunuz?"]],"'I'll take it' = alıyorum. Satın alma kararının en doğal hali."],
+ ["n","Sales assistant","We sure do. Would you like your receipt printed or emailed?","Tabii ki. Fişinizin basılmasını mı yoksa e-postayla gönderilmesini mi istersiniz?"],
+ ["y",[["Printed is fine. What's your return policy?","Basılı olsun. İade politikanız nedir?"],["Email is fine, thanks.","E-posta olur, teşekkürler."]]],
+ ["n","Sales assistant","You've got thirty days with the receipt. Have a great day!","Fişle otuz gün içinde iade edebilirsiniz. İyi günler!"],
+ ["y",[["Thanks, you too!","Teşekkürler, size de!"],["Appreciate it, bye!","Sağ olun, hoşça kalın!"]]]
+]},
+{id:"pharmacy",cat:"Günlük",icon:"💊",acc:"US",title:"Eczanede",
+ scene:"Boğazın ağrıyor ve hafif öksürüğün var. Eczaneye girip eczacıyla konuşuyorsun.",
+ lines:[
+ ["n","Pharmacist","Hi, what can I help you with today?","Merhaba, bugün size nasıl yardımcı olabilirim?"],
+ ["y",[["Hi, I've got a really bad sore throat. Do you have anything for that?","Merhaba, boğazım çok kötü ağrıyor. Onun için bir şeyiniz var mı?"],["Hi, I think I'm coming down with a cold.","Merhaba, sanırım soğuk algınlığına yakalanıyorum."]],"'I've got a...' hastalıkta çok doğal: 'I've got a headache/a cold'. 'come down with' = hastalanmak üzere olmak."],
+ ["n","Pharmacist","Sorry to hear that. Any fever or other symptoms?","Geçmiş olsun. Ateş ya da başka belirti var mı?"],
+ ["y",[["No fever, just a bit of a cough.","Ateş yok, sadece biraz öksürük."],["I've had a slight fever since last night.","Dün geceden beri hafif ateşim var."]]],
+ ["n","Pharmacist","Okay. These lozenges are good, and this cough syrup works really well.","Tamam. Bu pastiller iyi, bu öksürük şurubu da çok iyi işe yarıyor."],
+ ["y",[["How often should I take it?","Ne sıklıkla almalıyım?"],["Does it make you drowsy?","Uyku yapar mı?"]],"'drowsy' = uyku hali. İlaç alırken mutlaka sorulacak soru."],
+ ["n","Pharmacist","Two teaspoons every four hours. It might make you a little drowsy, so avoid driving.","Dört saatte bir iki çay kaşığı. Biraz uyku yapabilir, araba kullanmaktan kaçının."],
+ ["y",[["Got it. I'll take both, thanks.","Anladım. İkisini de alayım, teşekkürler."],["Okay, I'll just take the lozenges then.","Tamam, o zaman sadece pastilleri alayım."]]],
+ ["n","Pharmacist","Sure. Feel better soon!","Tabii. Çabuk iyileşin!","'Feel better!' = Geçmiş olsun / iyileş."]
+]},
+{id:"directions",cat:"Günlük",icon:"🗺️",acc:"UK",title:"Yol sorma",
+ scene:"Londra sokaklarındasın, telefonunun şarjı bitti. Birine en yakın metro istasyonunu soruyorsun.",
+ lines:[
+ ["y",[["Excuse me, sorry to bother you. Do you know where the nearest Tube station is?","Pardon, rahatsız ettiğim için kusura bakmayın. En yakın metro istasyonu nerede biliyor musunuz?"],["Sorry, could you tell me how to get to the Tube?","Pardon, metroya nasıl gidebileceğimi söyleyebilir misiniz?"]],"İngilizler yabancıya hep 'Sorry' ile başlar. 'the Tube' = Londra metrosu."],
+ ["n","Local","Yeah, sure. Go straight down here, take the second left, and it's just on your right.","Evet, tabii. Buradan düz gidin, ikinci soldan dönün, hemen sağınızda."],
+ ["y",[["Second left, then it's on the right?","İkinci sol, sonra sağda mı?"],["Sorry, could you say that again?","Pardon, tekrar söyler misiniz?"]],"Tarifi tekrar ederek teyit etmek çok doğal ve akıllıca."],
+ ["n","Local","That's it. It's about a five-minute walk. You can't miss it.","Aynen. Yürüyerek beş dakika kadar. Kaçırmanız imkânsız.","'You can't miss it' = kesin görürsünüz."],
+ ["y",[["Brilliant, thanks so much.","Harika, çok teşekkürler."],["Cheers, really appreciate it.","Sağ olun, gerçekten minnettarım."]]],
+ ["n","Local","No worries. Enjoy London!","Ne demek. Londra'nın tadını çıkarın!"]
+]},
+{id:"small-talk",cat:"Sosyal",icon:"🎉",acc:"US",title:"Partide tanışma",
+ scene:"İş arkadaşın Emma'nın doğum günü partisindesin. Tanımadığın biri yanına geliyor.",
+ lines:[
+ ["n","Jake","Hey! I don't think we've met. I'm Jake.","Selam! Sanırım tanışmadık. Ben Jake."],
+ ["y",[["Hey Jake, I'm Altug. Nice to meet you.","Selam Jake, ben Altuğ. Memnun oldum."],["Hi, I'm Altug. Good to meet you.","Merhaba, ben Altuğ. Tanıştığıma memnun oldum."]],"Kitap: 'How do you do?' — bunu artık kimse demiyor!"],
+ ["n","Jake","Nice to meet you too. So how do you know Emma?","Ben de memnun oldum. Emma'yı nereden tanıyorsun?"],
+ ["y",[["We work together. How about you?","Birlikte çalışıyoruz. Ya sen?"],["We're coworkers. What about you?","İş arkadaşıyız. Sen?"]],"'How about you?' / 'What about you?' sohbeti karşıya atmanın en doğal yolu."],
+ ["n","Jake","We went to college together. So where are you from originally?","Üniversiteye beraber gittik. Peki aslen nerelisin?"],
+ ["y",[["I'm from Turkey, from Istanbul.","Türkiye'denim, İstanbul'dan."],["Originally from Istanbul, but I've been here for a few months.","Aslen İstanbul'danım ama birkaç aydır buradayım."]]],
+ ["n","Jake","No way! I've always wanted to go. How are you liking it here so far?","Yok artık! Hep gitmek istemişimdir. Burayı şimdiye kadar nasıl buldun?","'No way!' = yok artık! (şaşkınlık, olumlu)."],
+ ["y",[["I love it. The weather's taking some getting used to, though.","Bayılıyorum. Ama havaya alışmak biraz zaman alıyor."],["So far so good. People are super friendly.","Şimdilik iyi. İnsanlar çok samimi."]],"'takes some getting used to' = alışmak zaman alıyor. 'though' cümle sonunda = ama."],
+ ["n","Jake","Ha, tell me about it. So what do you do?","Ha, bana mı anlatıyorsun. Peki ne iş yapıyorsun?","'Tell me about it' = aynen öyle / bana mı diyorsun (katılma)."],
+ ["y",[["I'm in sales. It keeps me pretty busy.","Satıştayım. Beni oldukça meşgul ediyor."],["I work in logistics. Not the most exciting, but I like it.","Lojistikte çalışıyorum. En heyecanlı iş değil ama seviyorum."]]],
+ ["n","Jake","Nice. Well, I'm gonna grab another drink. It was great chatting with you!","Güzel. Ben bir içki daha alacağım. Seninle sohbet etmek çok güzeldi!","'gonna' = going to. Konuşmada hep böyle söylenir."],
+ ["y",[["You too. Catch you later!","Ben de öyle. Sonra görüşürüz!"],["Likewise. See you around!","Aynen. Görüşürüz!"]],"'Likewise' = ben de / aynı şekilde."]
+]},
+{id:"gym",cat:"Günlük",icon:"🏋️",acc:"US",title:"Spor salonuna üyelik",
+ scene:"Yeni taşındığın mahalledeki spor salonuna üyelik hakkında bilgi almaya gittin.",
+ lines:[
+ ["n","Staff","Hey, welcome! Have you been here before?","Selam, hoş geldin! Daha önce geldin mi buraya?"],
+ ["y",[["No, first time. I just moved to the area.","Hayır, ilk kez. Bu bölgeye yeni taşındım."],["Nope. I was wondering about membership options.","Hayır. Üyelik seçeneklerini merak ediyordum."]],"'I was wondering about...' = …'i merak ediyordum (kibar soru başlatma)."],
+ ["n","Staff","Awesome. We've got a monthly plan for forty-nine bucks, or an annual one that works out a bit cheaper.","Süper. Aylık 49 dolarlık planımız var, ya da yıllık, o biraz daha ucuza geliyor.","'bucks' = dolar (günlük dil). 'works out cheaper' = daha ucuza gelir."],
+ ["y",[["Is there a sign-up fee?","Kayıt ücreti var mı?"],["Can I cancel the monthly one anytime?","Aylık olanı istediğim zaman iptal edebilir miyim?"]]],
+ ["n","Staff","There's usually a fee, but we're waiving it this month. Want to take a quick tour first?","Normalde ücret var ama bu ay almıyoruz. Önce hızlıca bir gezmek ister misin?","'waive a fee' = ücreti almamak, muaf tutmak."],
+ ["y",[["Sure, that'd be great.","Tabii, çok iyi olur."],["I'm good, I'll just sign up now.","Gerek yok, şimdi kaydolayım."]]],
+ ["n","Staff","Cool. Here's the free weights area, cardio's upstairs, and classes are in the back studio.","Güzel. Burası serbest ağırlık alanı, kardiyo üst katta, dersler de arkadaki stüdyoda."],
+ ["y",[["What are the hours on weekends?","Hafta sonu çalışma saatleri nedir?"],["Is it usually busy in the evenings?","Akşamları genelde kalabalık mı?"]]],
+ ["n","Staff","We're open six to ten on weekends. Evenings get pretty packed, so mornings are your best bet.","Hafta sonu altıdan ona açığız. Akşamlar epey kalabalık oluyor, en iyisi sabahlar.","'packed' = tıklım tıklım. 'your best bet' = en iyi seçeneğin."],
+ ["y",[["Good to know. Let's do the monthly plan.","İyi ki söyledin. Aylık planı yapalım."],["Okay, I'm sold. Where do I sign?","Tamam, ikna oldum. Nereyi imzalıyorum?"]],"'I'm sold' = ikna oldum (şakacı, çok doğal)."]
+]}
+];
+
+// Natural vs textbook phrase pack
+const PHRASES = [
+ {book:"I would like a coffee.",real:"Can I get a coffee?",tr:"Bir kahve alabilir miyim?"},
+ {book:"How do you do?",real:"Nice to meet you. / Good to meet you.",tr:"Memnun oldum."},
+ {book:"I understand.",real:"Got it.",tr:"Anladım."},
+ {book:"I don't understand.",real:"Sorry, I didn't catch that.",tr:"Pardon, anlayamadım/duyamadım."},
+ {book:"You're welcome.",real:"No problem. / No worries. / Sure thing.",tr:"Rica ederim."},
+ {book:"Thank you very much.",real:"Thanks so much! / Appreciate it. / Cheers! (UK)",tr:"Çok teşekkürler."},
+ {book:"I am fine, thank you. And you?",real:"Good, thanks. How about you?",tr:"İyiyim, sağ ol. Ya sen?"},
+ {book:"Goodbye.",real:"See you! / Catch you later! / Take care!",tr:"Görüşürüz! / Kendine iyi bak!"},
+ {book:"Can you repeat, please?",real:"Sorry, could you say that again?",tr:"Pardon, tekrar söyler misiniz?"},
+ {book:"I am going to...",real:"I'm gonna...",tr:"…acağım."},
+ {book:"I want to...",real:"I wanna... / I'd love to...",tr:"…mak istiyorum / çok isterim."},
+ {book:"Yes, I agree.",real:"Totally. / Exactly. / Tell me about it.",tr:"Kesinlikle. / Aynen."},
+ {book:"It is not important.",real:"No big deal. / Don't worry about it.",tr:"Önemli değil. / Dert etme."},
+ {book:"I will do it.",real:"Will do. / I'm on it.",tr:"Tamamdır. / Hallediyorum."},
+ {book:"Can I help you?",real:"What can I get you? / What can I do for you?",tr:"Ne alırsınız? / Ne yapabilirim?"},
+ {book:"Excuse me, where is...?",real:"Sorry, do you know where ... is?",tr:"Pardon, … nerede biliyor musunuz?"},
+ {book:"I am very busy.",real:"I'm swamped. / It's been crazy.",tr:"İşim başımdan aşkın. / Çok yoğun geçti."},
+ {book:"I will pay.",real:"This one's on me. / Let me get this.",tr:"Bu benden. / Ben ödeyeyim."},
+ {book:"I am tired.",real:"I'm beat. / I'm wiped out.",tr:"Çok yorgunum. / Bittim."},
+ {book:"That is a good idea.",real:"Good call. / Sounds like a plan.",tr:"İyi fikir. / Anlaştık."}
+];
+
+</script>
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const LS={get(k,d){try{const v=localStorage.getItem("sn_"+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem("sn_"+k,JSON.stringify(v))}catch(e){}}};
+const S=Object.assign({accent:"auto",voiceUS:"",voiceUK:"",rate:0.95,showTR:true,autoPlay:true,pass:70},LS.get("settings",{}));
+const saveS=()=>LS.set("settings",S);
+let progress=LS.get("progress",{});
+
+/* ---------- Speech synthesis ---------- */
+const synth=window.speechSynthesis;
+let voices=[];
+function loadVoices(){ if(!synth)return; voices=synth.getVoices().filter(v=>/^en[-_](US|GB)/i.test(v.lang)); }
+if(synth){loadVoices(); synth.onvoiceschanged=()=>{loadVoices(); if(view==="settings")render();};}
+const QUAL=["natural","neural","premium","enhanced","google","siri","samantha","ava","allison","aria","jenny","guy","daniel","serena","kate","libby","sonia","ryan","arthur","martha"];
+function rank(v){const n=v.name.toLowerCase();let s=0;QUAL.forEach((q,i)=>{if(n.includes(q))s+=(i<5?40:20)-i*0.1});if(v.localService===false)s+=5;return s}
+function voicesFor(acc){const re=acc==="UK"?/en[-_]GB/i:/en[-_]US/i;return voices.filter(v=>re.test(v.lang)).sort((a,b)=>rank(b)-rank(a))}
+function pickVoice(acc,alt){const list=voicesFor(acc);const want=acc==="UK"?S.voiceUK:S.voiceUS;let v=list.find(x=>x.name===want)||list[0];if(alt){const o=list.find(x=>x!==v);if(o)v=o}return v||null}
+function accentOf(sc){return S.accent==="auto"?(sc?sc.acc:"US"):S.accent}
+let speakToken=0;
+function speak(text,opts={}){
+  return new Promise(res=>{
+    if(!synth){res();return}
+    synth.cancel();
+    const u=new SpeechSynthesisUtterance(text);
+    const acc=opts.acc||accentOf(cur&&cur.sc);
+    const v=pickVoice(acc,opts.alt);
+    if(v){u.voice=v;u.lang=v.lang}else u.lang=acc==="UK"?"en-GB":"en-US";
+    u.rate=opts.slow?0.68:S.rate;
+    const tok=++speakToken;let done=false;
+    const fin=()=>{if(done)return;done=true;res()};
+    u.onend=fin;u.onerror=fin;
+    setTimeout(()=>{if(tok===speakToken)fin()},Math.max(3000,text.length*130/(u.rate)));
+    synth.speak(u);
+  });
+}
+
+/* ---------- Speech recognition + scoring ---------- */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const CONTR={"i'm":"i am","i've":"i have","i'll":"i will","i'd":"i would","you're":"you are","you've":"you have","you'll":"you will","you'd":"you would","we're":"we are","we've":"we have","we'll":"we will","we'd":"we would","they're":"they are","it's":"it is","that's":"that is","what's":"what is","where's":"where is","there's":"there is","here's":"here is","who's":"who is","how's":"how is","let's":"let us","don't":"do not","doesn't":"does not","didn't":"did not","can't":"cannot","won't":"will not","isn't":"is not","aren't":"are not","wasn't":"was not","haven't":"have not","that'd":"that would","it'll":"it will","that'll":"that will","someone'll":"someone will","gonna":"going to","wanna":"want to","gotta":"got to","checkout's":"checkout is","coffee's":"coffee is","bank's":"bank is","con's":"con is","pasta's":"pasta is","weather's":"weather is","traffic's":"traffic is","cable's":"cable is","steak's":"steak is","everything's":"everything is","everyone's":"everyone is","one's":"one is","name's":"name is","it'd":"it would","whatever's":"whatever is","okay":"ok","alright":"all right","cannot":"can not"};
+const NUMW=new Set("zero oh one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty thirty forty fifty sixty seventy eighty ninety hundred thousand double half twelfth twentieth first second third".split(" "));
+function normUnits(text){
+  let t=text.toLowerCase().replace(/[’‘`]/g,"'").replace(/(\d):(\d)/g,"$1 $2").replace(/%/g," percent ").replace(/\$/g,"").replace(/([a-z])(\d)/g,"$1 $2").replace(/(\d)([a-z])/g,"$1 $2");
+  return t.split(/\s+/).flatMap(w=>{
+    w=w.replace(/^[^a-z0-9']+|[^a-z0-9']+$/g,"").replace(/^'+|'+$/g,"");
+    if(!w)return[];
+    return w.split("-").flatMap(p=>{ if(!p)return[]; const e=CONTR[p]; return (e?e:p.replace(/'/g,"")).split(" ").map(x=>CONTR[x]||x).join(" ").split(" ")});
+  }).filter(Boolean);
+}
+// returns units [{w, parents:[displayIdx]}]
+function buildUnits(display){
+  const units=[];
+  display.forEach((dw,i)=>{normUnits(dw).forEach(w=>units.push({w,p:[i]}))});
+  return collapseNums(units);
+}
+function collapseNums(units){
+  const out=[];
+  for(const u of units){
+    const isNum=/^\d+(\.\d+)?$/.test(u.w)||NUMW.has(u.w)&&u.w!=="first"&&u.w!=="second"&&u.w!=="third"&&u.w!=="half"||(["first","second","third","half"].includes(u.w)&&false);
+    if(isNum){const last=out[out.length-1];if(last&&last.w==="#n"){last.p.push(...u.p);continue}out.push({w:"#n",p:[...u.p]})}
+    else out.push(u);
+  }
+  return out;
+}
+function lev(a,b){if(a===b)return 0;const m=a.length,n=b.length;if(!m)return n;if(!n)return m;let prev=Array.from({length:n+1},(_,j)=>j);for(let i=1;i<=m;i++){const cur=[i];for(let j=1;j<=n;j++)cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));prev=cur}return prev[n]}
+function same(a,b){if(a===b)return true;const L=Math.min(a.length,b.length);if(L>=5&&lev(a,b)<=1)return true;if(L>=7&&lev(a,b)<=2)return true;return false}
+function compare(target,spoken){
+  const disp=target.split(/\s+/).filter(Boolean);
+  const T=buildUnits(disp);
+  const P=collapseNums(normUnits(spoken).map(w=>({w,p:[]})));
+  const m=T.length,n=P.length;
+  const dp=Array.from({length:m+1},()=>new Array(n+1).fill(0));
+  for(let i=m-1;i>=0;i--)for(let j=n-1;j>=0;j--)dp[i][j]=same(T[i].w,P[j].w)?dp[i+1][j+1]+1:Math.max(dp[i+1][j],dp[i][j+1]);
+  const hit=new Array(m).fill(false);let i=0,j=0;
+  while(i<m&&j<n){if(same(T[i].w,P[j].w)){hit[i]=true;i++;j++}else if(dp[i+1][j]>=dp[i][j+1])i++;else j++}
+  const matched=hit.filter(Boolean).length;
+  const dispOk=disp.map(()=>true);let anyUnit=disp.map(()=>false);
+  T.forEach((u,k)=>u.p.forEach(pi=>{anyUnit[pi]=true;if(!hit[k])dispOk[pi]=false}));
+  const extra=Math.max(0,n-matched);
+  let score=m?Math.round(matched/m*100-Math.min(15,extra*3)):0;
+  score=Math.max(0,Math.min(100,score));
+  return {score,disp,dispOk,missed:disp.filter((d,k)=>anyUnit[k]&&!dispOk[k])};
+}
+function best(targets,alts){
+  let b=null;
+  targets.forEach((t,ti)=>alts.forEach(a=>{const r=compare(t,a);r.ti=ti;r.heard=a;if(!b||r.score>b.score)b=r}));
+  return b;
+}
+let rec=null;
+function listen(acc,onInterim){
+  return new Promise((resolve,reject)=>{
+    if(!SR){reject("nosr");return}
+    if(synth)synth.cancel();
+    rec=new SR();
+    rec.lang=acc==="UK"?"en-GB":"en-US";
+    rec.interimResults=true;rec.maxAlternatives=5;rec.continuous=false;
+    let finals=null,last="";
+    rec.onresult=e=>{
+      let txt="";for(let k=0;k<e.results.length;k++)txt+=e.results[k][0].transcript;
+      last=txt;onInterim&&onInterim(txt);
+      const r=e.results[e.results.length-1];
+      if(r.isFinal){finals=[];for(let a=0;a<r.length;a++)finals.push(e.results.length>1?(txt.slice(0,txt.length-r[0].transcript.length)+r[a].transcript):r[a].transcript)}
+    };
+    rec.onerror=e=>{rec=null;reject(e.error||"err")};
+    rec.onend=()=>{rec=null;const out=finals&&finals.length?finals:(last?[last]:[]);resolve(out)};
+    try{rec.start()}catch(e){reject("start")}
+  });
+}
+function stopListen(){if(rec)try{rec.stop()}catch(e){}}
+function srError(e){
+  if(e==="not-allowed"||e==="service-not-allowed")return"Mikrofon izni verilmedi. Tarayıcı ayarlarından bu sayfaya mikrofon izni ver ya da aşağıdan yazarak cevap ver.";
+  if(e==="no-speech")return"Ses duyamadım. Mikrofona biraz daha yakın, net konuşmayı dene.";
+  if(e==="network")return"Konuşma tanıma için internet bağlantısı gerekiyor.";
+  if(e==="nosr")return"Bu tarayıcı konuşma tanımayı desteklemiyor. En iyi sonuç için Chrome (Android/PC) ya da Safari (iPhone) kullan. Şimdilik yazarak cevap verebilirsin.";
+  return"Bir sorun oldu ("+e+"). Tekrar dene.";
+}
+
+/* ---------- App state ---------- */
+let view="home",cat="Tümü",cur=null;
+function stars(s){return s>=90?3:s>=75?2:s>=50?1:0}
+function starStr(s){const n=stars(s);return "★".repeat(n)+"☆".repeat(3-n)}
+
+function render(){
+  const app=$("#app");
+  if(view==="play"){renderPlay();return}
+  const cats=["Tümü",...new Set(SCENARIOS.map(s=>s.cat))];
+  let body="";
+  if(view==="home"){
+    const done=Object.keys(progress).length;
+    body+=`<div class="hero"><b>Gerçek hayat İngilizcesi 🇺🇸🇬🇧</b><p>Otel, havalimanı, iş yemeği, toplantı… Gerçek bir sahnedesin. Karşındaki konuşuyor, sen mikrofona basıp cevap veriyorsun. Kitap İngilizcesi yok, yerlilerin gerçekten kullandığı cümleler var.</p><p style="margin-top:8px;font-weight:600">${done}/${SCENARIOS.length} sahne tamamlandı</p></div>`;
+    if(!SR)body+=`<div class="warn">⚠️ Bu tarayıcı konuşma tanımayı desteklemiyor. Dinleyebilir ve yazarak cevap verebilirsin. Sesli pratik için Chrome ya da iPhone'da Safari kullan.</div>`;
+    body+=`<div class="chips">${cats.map(c=>`<button class="chip ${c===cat?"on":""}" data-cat="${esc(c)}">${esc(c)}</button>`).join("")}</div><div class="grid">`;
+    SCENARIOS.filter(s=>cat==="Tümü"||s.cat===cat).forEach(s=>{
+      const p=progress[s.id];const n=s.lines.filter(l=>l[0]==="y").length;
+      body+=`<button class="sc" data-sc="${s.id}"><div class="ic">${s.icon}</div><div><div class="t">${esc(s.title)}<span class="flag">${s.acc==="UK"?"🇬🇧 UK":"🇺🇸 US"}</span></div><div class="m">${esc(s.cat)} · ${n} cevap</div></div><div class="st">${p!=null?starStr(p)+"<br><span class='small'>%"+p+"</span>":""}</div></button>`;
+    });
+    body+=`</div>`;
+  } else if(view==="phrases"){
+    body+=`<div class="card"><h3>Kitap İngilizcesi ❌ → Gerçek İngilizce ✅</h3><div class="small" style="margin-bottom:6px">Her birine dokun, doğru telaffuzu dinle.</div>`;
+    PHRASES.forEach((p,i)=>{body+=`<div class="ph-row"><div class="book">${esc(p.book)}</div><div class="real">${esc(p.real)}</div><div class="tr" style="font-size:14px;color:var(--mut)">${esc(p.tr)}</div><div class="tools"><button class="tb" data-say="${i}">🔊 Dinle</button><button class="tb" data-say="${i}" data-slow="1">🐢 Yavaş</button></div></div>`});
+    body+=`</div>`;
+  } else if(view==="settings"){
+    const vs=a=>{const l=voicesFor(a);if(!l.length)return`<option value="">(Bu cihazda ${a} sesi bulunamadı)</option>`;const want=a==="UK"?S.voiceUK:S.voiceUS;return l.map(v=>`<option ${v.name===want?"selected":""}>${esc(v.name)}</option>`).join("")};
+    body+=`<div class="card"><h3>🗣️ Aksan</h3><div class="seg" data-set="accent"><button data-v="auto" class="${S.accent==="auto"?"on":""}">Sahneye göre</button><button data-v="US" class="${S.accent==="US"?"on":""}">🇺🇸 Amerikan</button><button data-v="UK" class="${S.accent==="UK"?"on":""}">🇬🇧 İngiliz</button></div>
+      <label class="f">Amerikan ses</label><select id="vUS">${vs("US")}</select>
+      <label class="f">İngiliz ses</label><select id="vUK">${vs("UK")}</select>
+      <div class="row"><button class="btn ghost" id="testUS">🇺🇸 Dene</button><button class="btn ghost" id="testUK">🇬🇧 Dene</button></div>
+      <div class="small" style="margin-top:8px">İpucu: iPhone'da Ayarlar › Erişilebilirlik › Seslendirilen İçerik › Sesler bölümünden "Enhanced/Premium" İngilizce sesleri indirirsen çok daha doğal duyulur.</div></div>
+      <div class="card"><h3>⏱️ Konuşma hızı</h3><div class="seg" data-set="rate"><button data-v="0.8" class="${S.rate==0.8?"on":""}">Yavaş</button><button data-v="0.95" class="${S.rate==0.95?"on":""}">Normal</button><button data-v="1.08" class="${S.rate==1.08?"on":""}">Gerçek hız</button></div></div>
+      <div class="card"><h3>🇹🇷 Türkçe çeviri</h3><div class="seg" data-set="showTR"><button data-v="true" class="${S.showTR?"on":""}">Göster</button><button data-v="false" class="${!S.showTR?"on":""}">Gizle (zor mod)</button></div></div>
+      <div class="card"><h3>🎯 Geçme puanı</h3><div class="seg" data-set="pass"><button data-v="60" class="${S.pass==60?"on":""}">%60</button><button data-v="70" class="${S.pass==70?"on":""}">%70</button><button data-v="85" class="${S.pass==85?"on":""}">%85</button></div></div>
+      <div class="card"><h3>İlerleme</h3><button class="btn gray" id="reset" style="width:100%">İlerlemeyi sıfırla</button></div>`;
+  }
+  app.innerHTML=`<header><h1>Speak Native<small>Ana dilin gibi konuş</small></h1></header>
+  <div class="tabs" style="top:${0}px;position:static;padding-top:12px"><button class="tab ${view==="home"?"on":""}" data-view="home">🎭 Sahneler</button><button class="tab ${view==="phrases"?"on":""}" data-view="phrases">💬 Kalıplar</button><button class="tab ${view==="settings"?"on":""}" data-view="settings">⚙️ Ayarlar</button></div>
+  <main>${body}</main>`;
+  app.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>{view=b.dataset.view;render();scrollTo(0,0)});
+  app.querySelectorAll("[data-cat]").forEach(b=>b.onclick=()=>{cat=b.dataset.cat;render()});
+  app.querySelectorAll("[data-sc]").forEach(b=>b.onclick=()=>startScenario(b.dataset.sc));
+  app.querySelectorAll("[data-say]").forEach(b=>b.onclick=()=>{const p=PHRASES[b.dataset.say];speak(p.real.split(" / ")[0].replace(/\s*\((UK|US)\)/,""),{slow:!!b.dataset.slow,acc:S.accent==="UK"?"UK":"US"})});
+  app.querySelectorAll("[data-set]").forEach(seg=>seg.querySelectorAll("button").forEach(b=>b.onclick=()=>{const k=seg.dataset.set;let v=b.dataset.v;if(k==="rate"||k==="pass")v=+v;if(k==="showTR")v=v==="true";S[k]=v;saveS();render()}));
+  const vUS=$("#vUS"),vUK=$("#vUK");
+  if(vUS)vUS.onchange=()=>{S.voiceUS=vUS.value;saveS()};
+  if(vUK)vUK.onchange=()=>{S.voiceUK=vUK.value;saveS()};
+  if($("#testUS"))$("#testUS").onclick=()=>speak("Hi there! Can I get you anything to drink?",{acc:"US"});
+  if($("#testUK"))$("#testUK").onclick=()=>speak("Alright? Lovely to see you. Fancy a cuppa?",{acc:"UK"});
+  if($("#reset"))$("#reset").onclick=()=>{progress={};LS.set("progress",progress);render()};
+}
+
+/* ---------- Play ---------- */
+function startScenario(id){
+  const sc=SCENARIOS.find(s=>s.id===id);
+  cur={sc,idx:0,chat:[],scores:[],mode:"intro",sel:0,state:"idle",heard:"",result:null,typing:false,listenRun:0};
+  view="play";render();scrollTo(0,0);
+}
+function exitPlay(){speakToken++;if(synth)synth.cancel();stopListen();if(cur)cur.listenRun++;cur=null;view="home";render()}
+
+function bubble(line,k){
+  const isY=line.kind==="you";
+  const tools=`<div class="tools"><button class="tb" data-speak="${k}">🔊</button><button class="tb" data-speak="${k}" data-slow="1">🐢 Yavaş</button>${(!isY&&cur.mode==="play")?`<button class="tb" data-shadow="${k}">🎤 Tekrarla</button>`:""}${line.tip?`<button class="tb" data-tip="${k}">💡 İpucu</button>`:""}</div>`;
+  return `<div class="msg ${isY?"you":"npc"}"><div class="who">${esc(isY?"Sen":line.who)}</div><div class="bub"><div class="en">${esc(line.en)}</div><div class="tr">${esc(line.tr)}</div>${tools}${line.tipOpen&&line.tip?`<div class="tip">💡 ${esc(line.tip)}</div>`:""}${line.score!=null?`<div class="score">${line.score>=S.pass?"✅":"🔁"} Telaffuz: %${line.score}</div>`:""}</div></div>`;
+}
+
+function renderPlay(){
+  const c=cur,sc=c.sc,app=$("#app");
+  const total=sc.lines.length;
+  let main=`<div class="scene"><b>${sc.icon} Sahne</b>${esc(sc.scene)}</div>`;
+  main+=c.chat.map((l,k)=>bubble(l,k)).join("");
+  if(c.typing)main+=`<div class="msg npc"><div class="bub typing"><i></i><i></i><i></i></div></div>`;
+  let panel="";
+  if(c.mode==="intro"){
+    panel=`<div class="ph"><span>Nasıl başlamak istersin?</span></div>
+    <div class="small" style="margin-bottom:8px">${sc.acc==="UK"?"🇬🇧 Bu sahne İngiltere'de geçiyor.":"🇺🇸 Bu sahne Amerika'da geçiyor."} Karşındakini dinle, sonra 🎤 tuşuna basıp cevabını yüksek sesle söyle.</div>
+    <div class="row"><button class="btn" id="goPlay">🎭 Rol yap</button><button class="btn ghost" id="goListen">🎧 Önce dinle</button></div>`;
+  } else if(c.mode==="listen"){
+    panel=`<div class="ph"><span>🎧 Diyaloğu dinliyorsun</span></div><div class="row"><button class="btn gray" id="stopListen">⏹ Durdur</button><button class="btn" id="goPlay">🎭 Şimdi rol yap</button></div>`;
+  } else if(c.mode==="play"&&c.idx<total&&sc.lines[c.idx][0]==="y"&&!c.typing){
+    const line=sc.lines[c.idx],opts=line[1];
+    panel=`<div class="ph"><span>Senin sıran · ${opts.length>1?"birini seç ve söyle":"söyle"}</span><span>${c.scores.length+1}/${sc.lines.filter(l=>l[0]==="y").length}</span></div>`;
+    opts.forEach((o,i)=>{panel+=`<div class="opt ${i===c.sel?"sel":""}" data-opt="${i}"><div class="en">${c.result&&c.result.ti===i?c.result.disp.map((w,k)=>`<span class="${c.result.dispOk[k]?"w-ok":"w-bad"}">${esc(w)}</span>`).join(" "):esc(o[0])}</div><div class="tr">${esc(o[1])}</div><div class="tools"><button class="tb" data-play="${i}">🔊 Dinle</button><button class="tb" data-play="${i}" data-slow="1">🐢 Yavaş</button></div></div>`});
+    if(line[2])panel+=c.showTip?`<div class="tip" id="tipT">💡 ${esc(line[2])}</div>`:`<button class="tb" id="tipT" style="margin-bottom:6px">💡 Yerli ipucu</button>`;
+    const lis=c.state==="listening";
+    panel+=`<div class="rec"><button class="mic ${lis?"on":""}" id="mic">${lis?"⏹":"🎤"}</button><div class="hint">${lis?"Dinliyorum… cümleni söyle.":c.result?"Tekrar denemek için yine bas.":"Cümleyi dinle, sonra mikrofona basıp söyle. Seçeneklerden istediğini söyleyebilirsin."}${c.heard?`<div class="heard">🗣️ “${esc(c.heard)}”</div>`:""}</div></div>`;
+    if(c.err)panel+=`<div class="res low">${esc(c.err)}</div>`;
+    if(c.result){
+      const r=c.result,cls=r.score>=S.pass?"good":r.score>=45?"mid":"low";
+      const msg=r.score>=95?"Mükemmel! Tam bir yerli gibi. 🔥":r.score>=S.pass?"Çok iyi! Anlaşılır ve doğal. 👏":r.score>=45?"Fena değil, ama birkaç kelime eksik/yanlış çıktı.":"Tam anlaşılmadı. Önce 🐢 yavaş dinle, sonra tekrar dene.";
+      panel+=`<div class="res ${cls}"><b>%${r.score}</b> · ${msg}${r.missed.length?`<div class="small" style="margin-top:4px">Net çıkmayanlar: <b>${esc(r.missed.join(", "))}</b></div>`:""}</div>`;
+    }
+    if(c.typeMode)panel+=`<div style="margin-top:10px"><input type="text" id="typed" placeholder="Cevabını İngilizce yaz…" autocomplete="off"></div><div class="row"><button class="btn" id="checkTyped">Kontrol et</button></div>`;
+    panel+=`<div class="row">${c.result?`<button class="btn" id="next">Devam →</button>`:""}<button class="btn gray" id="skip">${c.result?"":"Atla"}${c.result?"":" ⏭"}</button>${!c.typeMode?`<button class="btn gray" id="typeBtn">⌨️ Yaz</button>`:""}</div>`;
+    panel=panel.replace(`<button class="btn gray" id="skip"></button>`,"");
+  } else if(c.mode==="end"){
+    const avg=c.scores.length?Math.round(c.scores.reduce((a,b)=>a+b,0)/c.scores.length):0;
+    main+=`<div class="end"><div class="big">${avg>=90?"🏆":avg>=75?"🎉":avg>=50?"👍":"💪"}</div><h2>Sahne tamamlandı!</h2><div class="stars">${starStr(avg)}</div><p>Ortalama telaffuz puanın: <b>%${avg}</b></p><p class="small">${avg>=75?"Harika iş! Bir sonraki sahneye geç ya da Türkçeyi gizleyip zor modda tekrar dene.":"Bir kez daha dene. Önce 🎧 dinle, sonra her cümleyi 🐢 yavaş dinleyip tekrarla."}</p></div>`;
+    panel=`<div class="row"><button class="btn ghost" id="again">🔁 Tekrar</button><button class="btn" id="home">Sahnelere dön</button></div>`;
+  }
+  const pct=Math.round((c.mode==="end"?total:c.idx)/total*100);
+  app.innerHTML=`<header><button class="iconbtn" id="back">←</button><h1>${sc.icon} ${esc(sc.title)}<small>${sc.acc==="UK"?"🇬🇧 İngiliz İngilizcesi":"🇺🇸 Amerikan İngilizcesi"} · ${esc(sc.cat)}</small></h1><button class="iconbtn" id="trT" title="Türkçe">${S.showTR?"🇹🇷":"🙈"}</button></header>
+  <div class="prog" style="margin-top:0"><i style="width:${pct}%"></i></div>
+  <main class="${S.showTR?"":"hideTR"}">${main}</main>${panel?`<div class="panel ${S.showTR?"":"hideTR"}"><div class="in">${panel}</div></div>`:""}`;
+  bindPlay();
+  requestAnimationFrame(()=>{const p=document.querySelector(".panel");const pad=p?p.offsetHeight+20:40;document.querySelector("main").style.paddingBottom=pad+"px";if(c.autoScroll!==false)window.scrollTo({top:document.body.scrollHeight,behavior:"smooth"})});
+}
+function bindPlay(){
+  const c=cur;
+  const on=(id,f)=>{const e=document.getElementById(id);if(e)e.onclick=f};
+  on("back",exitPlay);on("home",exitPlay);
+  on("trT",()=>{S.showTR=!S.showTR;saveS();c.autoScroll=false;renderPlay();c.autoScroll=true});
+  on("goPlay",()=>{c.listenRun++;speakToken++;if(synth)synth.cancel();c.chat=[];c.idx=0;c.scores=[];c.mode="play";resetTurn();advance()});
+  on("goListen",()=>runListen());
+  on("stopListen",()=>{c.listenRun++;speakToken++;if(synth)synth.cancel();c.mode="intro";renderPlay()});
+  on("again",()=>startScenario(c.sc.id));
+  on("mic",()=>{if(c.state==="listening"){stopListen();return}doListen()});
+  on("skip",()=>{c.scores.push(0);commitYou(c.sel,null)});
+  on("next",()=>{commitYou(c.result.ti,c.result.score)});
+  on("tipT",()=>{c.showTip=!c.showTip;c.autoScroll=false;renderPlay();c.autoScroll=true});
+  on("typeBtn",()=>{c.typeMode=true;c.autoScroll=true;renderPlay();const t=$("#typed");if(t)t.focus()});
+  on("checkTyped",()=>{const v=$("#typed").value.trim();if(!v)return;const opts=c.sc.lines[c.idx][1].map(o=>o[0]);c.result=best(opts,[v]);c.sel=c.result.ti;c.heard=v;c.err="";renderPlay()});
+  document.querySelectorAll("[data-opt]").forEach(e=>e.onclick=ev=>{if(ev.target.closest("[data-play]"))return;c.sel=+e.dataset.opt;c.autoScroll=false;renderPlay();c.autoScroll=true});
+  document.querySelectorAll("[data-play]").forEach(b=>b.onclick=()=>{const i=+b.dataset.play;c.sel=i;const o=c.sc.lines[c.idx][1][i];speak(o[0],{slow:!!b.dataset.slow,alt:true})});
+  document.querySelectorAll("[data-speak]").forEach(b=>b.onclick=()=>{const l=c.chat[+b.dataset.speak];speak(l.en,{slow:!!b.dataset.slow,alt:l.kind==="you"})});
+  document.querySelectorAll("[data-tip]").forEach(b=>b.onclick=()=>{const l=c.chat[+b.dataset.tip];l.tipOpen=!l.tipOpen;c.autoScroll=false;renderPlay();c.autoScroll=true});
+  document.querySelectorAll("[data-shadow]").forEach(b=>b.onclick=async()=>{
+    const l=c.chat[+b.dataset.shadow];b.textContent="🔴 Dinliyorum…";
+    try{const alts=await listen(accentOf(c.sc));if(!alts.length)throw"no-speech";const r=best([l.en],alts);l.score=r.score;c.autoScroll=false;renderPlay();c.autoScroll=true}
+    catch(e){alert(srError(e))}
+  });
+}
+function resetTurn(){Object.assign(cur,{sel:0,state:"idle",heard:"",result:null,err:"",typeMode:false})}
+async function doListen(){
+  const c=cur;c.state="listening";c.heard="";c.err="";c.result=null;renderPlay();
+  const opts=c.sc.lines[c.idx][1].map(o=>o[0]);
+  try{
+    const alts=await listen(accentOf(c.sc),t=>{c.heard=t;const h=document.querySelector(".hint");if(h)h.innerHTML="Dinliyorum…<div class='heard'>🗣️ “"+esc(t)+"”</div>"});
+    if(cur!==c)return;
+    c.state="idle";
+    if(!alts.length){c.err=srError("no-speech");renderPlay();return}
+    c.result=best(opts,alts);c.sel=c.result.ti;c.heard=c.result.heard;
+    renderPlay();
+    if(c.result.score>=S.pass)speak(c.result.score>=95?"Perfect!":"Nice!",{alt:true});
+  }catch(e){if(cur!==c)return;c.state="idle";c.err=srError(e);if(e==="nosr"||e==="not-allowed")c.typeMode=true;renderPlay()}
+}
+function commitYou(i,score){
+  const c=cur,line=c.sc.lines[c.idx],o=line[1][i];
+  if(score!=null)c.scores.push(score);
+  c.chat.push({kind:"you",en:o[0],tr:o[1],tip:line[2],score});
+  c.idx++;resetTurn();advance();
+}
+async function advance(){
+  const c=cur;
+  while(cur===c&&c.idx<c.sc.lines.length&&c.sc.lines[c.idx][0]==="n"){
+    const l=c.sc.lines[c.idx];
+    c.typing=true;renderPlay();
+    await new Promise(r=>setTimeout(r,550));
+    if(cur!==c)return;
+    c.typing=false;c.chat.push({kind:"npc",who:l[1],en:l[2],tr:l[3],tip:l[4]});c.idx++;renderPlay();
+    if(S.autoPlay)await speak(l[2]);
+    await new Promise(r=>setTimeout(r,250));
+  }
+  if(cur!==c)return;
+  if(c.idx>=c.sc.lines.length){
+    c.mode="end";
+    const avg=c.scores.length?Math.round(c.scores.reduce((a,b)=>a+b,0)/c.scores.length):0;
+    if(progress[c.sc.id]==null||avg>progress[c.sc.id]){progress[c.sc.id]=avg;LS.set("progress",progress)}
+  }
+  renderPlay();
+}
+async function runListen(){
+  const c=cur,run=++c.listenRun;c.mode="listen";c.chat=[];renderPlay();
+  for(const l of c.sc.lines){
+    if(cur!==c||c.listenRun!==run)return;
+    if(l[0]==="n")c.chat.push({kind:"npc",who:l[1],en:l[2],tr:l[3],tip:l[4]});
+    else c.chat.push({kind:"you",en:l[1][0][0],tr:l[1][0][1],tip:l[2]});
+    renderPlay();
+    await speak(c.chat[c.chat.length-1].en,{alt:l[0]==="y"});
+    await new Promise(r=>setTimeout(r,450));
+  }
+}
+render();
+</script>
+</body>
+</html>
