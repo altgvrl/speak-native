@@ -13,7 +13,7 @@ html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-s
 button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 .app{max-width:680px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
 header{position:sticky;top:0;z-index:5;background:rgba(245,246,251,.92);backdrop-filter:blur(10px);padding:14px 16px 10px;padding-top:max(14px,env(safe-area-inset-top));border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
-header h1{font-size:19px;margin:0;flex:1;letter-spacing:-.2px}
+header h1{font-size:17px;margin:0;flex:1;letter-spacing:-.2px}
 header h1 small{display:block;font-size:12px;color:var(--mut);font-weight:500}
 .iconbtn{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:19px;background:var(--card);border:1px solid var(--line)}
 main{flex:1;padding:14px 16px 140px}
@@ -103,278 +103,752 @@ select{width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);f
 <body>
 <div class="app" id="app"></div>
 <script>
-// Scenario data. Line formats:
-//  ["n", "Speaker", "English", "Türkçe", "tip (optional)"]
-//  ["y", [["English option","Türkçe"], ...], "tip (optional)"]
+// Line formats:
+//  ["n", "Speaker", "English", "Türkçe", "tip"]
+//  ["y", [["English","Türkçe"], ...], "tip"]
+// bank: [["Grup başlığı", [["English","Türkçe","ipucu?"], ...]], ...]
 const SCENARIOS = [
-{id:"hotel-checkin",cat:"Seyahat",icon:"🏨",acc:"US",title:"Otel lobisi: Check-in",
- scene:"New York'ta bir otelin lobisindesin. Resepsiyona yürüyorsun. Rezervasyonun 'Demir' adına.",
+/* ====================== OTEL ====================== */
+{id:"hotel-checkin",cat:"Otel",icon:"🏨",acc:"US",title:"Otel lobisi: Check-in",
+ scene:"New York'ta bir otelin lobisindesin. Eşinle birliktesin, rezervasyonun 'Demir' adına. Sistem size tek kişilik büyüklükte bir oda vermiş olabilir, kontrol et.",
  lines:[
  ["n","Receptionist","Hi there, welcome in! Are you checking in?","Merhaba, hoş geldiniz! Giriş mi yapıyorsunuz?"],
- ["y",[["Yeah, hi. I've got a reservation under Demir.","Evet, merhaba. Demir adına rezervasyonum var."],["Hi, yes. Checking in. It should be under Demir.","Merhaba, evet. Giriş yapacağım. Demir adına olması lazım."]],"Kitap: 'I have a reservation in the name of...' Gerçek hayat: 'I've got a reservation under...' (… adına)."],
- ["n","Receptionist","Perfect. Can I grab your ID and the card you booked with?","Harika. Kimliğinizi ve rezervasyonda kullandığınız kartı alabilir miyim?","'grab' = almak/kapmak. Amerikalılar 'take' yerine sürekli kullanır: 'Can I grab...', 'Let's grab lunch'."],
- ["y",[["Sure, here you go.","Tabii, buyrun."],["Yep, here you are.","Evet, buyrun."]],"'Here you go' = buyrun. Bir şey uzatırken söylenir."],
- ["n","Receptionist","Awesome, thanks. So I've got you down for three nights, king bed, non-smoking. Does that sound right?","Süper, teşekkürler. Sizi üç gece, king yatak, sigara içilmeyen oda olarak görüyorum. Doğru mu?","'I've got you down for...' = sizi … olarak kaydettim/görüyorum."],
- ["y",[["Yep, that's right.","Evet, doğru."],["That's right. Any chance I could get a room on a higher floor?","Doğru. Daha üst katta bir oda alma şansım var mı acaba?"]],"'Any chance I could...?' çok doğal ve kibar bir rica kalıbı: '…ebilir miyim acaba?'"],
- ["n","Receptionist","Let me see what I can do. Okay, I can put you on the twelfth floor. It's got a great view.","Bakalım ne yapabilirim. Tamam, sizi 12. kata verebilirim. Manzarası harika."],
- ["y",[["Oh, that'd be great. Thanks so much.","Oo, çok iyi olur. Çok teşekkürler."],["Perfect, I appreciate it.","Mükemmel, minnettarım."]],"'I appreciate it' = sağ olun/minnettarım. 'Thank you'dan biraz daha sıcak."],
- ["n","Receptionist","No problem. Breakfast is from six-thirty to ten-thirty, just off the lobby, and the Wi-Fi password is on your key card sleeve.","Rica ederim. Kahvaltı 6:30 ile 10:30 arası, lobinin hemen yanında. Wi-Fi şifresi de anahtar kartın kılıfında yazıyor."],
- ["y",[["Great. And what time is checkout?","Harika. Peki çıkış saat kaçta?"],["Got it. What time do I need to check out?","Anladım. Saat kaçta çıkış yapmam gerekiyor?"]],"'Got it' = anladım/tamamdır. Günlük hayatta 'I understand' yerine hep bu."],
+ ["y",[["Yeah, hi. I've got a reservation under Demir.","Evet, merhaba. Demir adına rezervasyonum var."],["Hi, yes. Checking in. It should be under Demir.","Merhaba, evet. Giriş yapacağız. Demir adına olması lazım."],["Hi! We booked a room online. The last name's Demir.","Merhaba! İnternetten oda ayırttık. Soyadı Demir."]],"Kitap: 'I have a reservation in the name of...' Gerçek hayat: 'I've got a reservation under...' (… adına)."],
+ ["n","Receptionist","Perfect. Can I grab your ID and the card you booked with?","Harika. Kimliğinizi ve rezervasyonda kullandığınız kartı alabilir miyim?","'grab' = almak. Amerikalılar 'take' yerine sürekli kullanır: 'Can I grab...', 'Let's grab lunch'."],
+ ["y",[["Sure, here you go.","Tabii, buyrun."],["Yep, here you are.","Evet, buyrun."],["Here's my passport. Is it okay if I use a different card?","Pasaportum burada. Farklı bir kart kullansam olur mu?"]],"'Here you go' = buyrun. Bir şey uzatırken söylenir."],
+ ["n","Receptionist","Thanks. So I've got you down for three nights in a standard room with one queen bed. Does that sound right?","Teşekkürler. Sizi üç gece, tek queen yataklı standart oda olarak görüyorum. Doğru mu?","'I've got you down for...' = sizi … olarak kaydettim/görüyorum."],
+ ["y",[["Actually, we were hoping for a king. Is there any way to switch?","Aslında king yatak umuyorduk. Değiştirmenin bir yolu var mı?"],["Could we get a room with two queen beds instead?","Onun yerine iki queen yataklı bir oda alabilir miyiz?"],["Do you have anything with a bigger bed? There are two of us.","Daha büyük yataklı bir şeyiniz var mı? İki kişiyiz."],["Yep, that's right.","Evet, doğru."]],"ABD'de yatak boyları: King (en büyük, çift kişilik geniş), Queen (normal çift kişilik), Full/Double (küçük çift), Twin (tek kişilik). 'Two queens' = iki ayrı queen yatak."],
+ ["n","Receptionist","Let me see what I can do. Okay, I can move you to a king room on the twelfth floor. It's twenty dollars more a night. Would that work?","Bakalım ne yapabilirim. Tamam, sizi 12. kattaki king yataklı bir odaya alabilirim. Gecelik yirmi dolar fazla. Olur mu?"],
+ ["y",[["That works. Let's do it.","Uyar. Öyle yapalım."],["Hmm, is there anything without the extra charge?","Hmm, ek ücretsiz bir şey var mı?"],["Sure. Does that one have a view?","Tabii. O odanın manzarası var mı?"],["Twenty a night is fine. Thanks for sorting that out.","Gecelik yirmi sorun değil. Hallettiğiniz için teşekkürler."]],"'Let's do it' = öyle yapalım. 'sort something out' = bir şeyi halletmek (UK'de çok yaygın, US'de de kullanılır)."],
+ ["n","Receptionist","Great. Breakfast is from six-thirty to ten-thirty, just off the lobby, and the Wi-Fi password is on your key card sleeve.","Harika. Kahvaltı 6:30-10:30 arası, lobinin hemen yanında. Wi-Fi şifresi anahtar kartın kılıfında yazıyor."],
+ ["y",[["Great. And what time is checkout?","Harika. Peki çıkış saat kaçta?"],["Is breakfast included in our rate?","Kahvaltı fiyatımıza dahil mi?"],["Got it. Is there parking here?","Anladım. Burada otopark var mı?"],["Could we get one more key card, please?","Bir anahtar kart daha alabilir miyiz lütfen?"]],"'Got it' = anladım/tamamdır. 'Is it included?' = dahil mi? Otelde en çok sorulan sorulardan."],
  ["n","Receptionist","Checkout's at eleven. If you need a little extra time, just give us a call down here.","Çıkış saat 11'de. Biraz daha zamana ihtiyacınız olursa aşağıya bizi aramanız yeterli."],
- ["y",[["Will do. Thanks!","Tamamdır. Teşekkürler!"],["Sounds good, thanks for your help.","Tamam, yardımınız için teşekkürler."]],"'Will do' = öyle yaparım/tamamdır. Çok yaygın, kısa ve doğal."],
- ["n","Receptionist","Elevators are right around the corner on your left. Enjoy your stay!","Asansörler köşeyi dönünce hemen solunuzda. İyi konaklamalar!"]
-]},
-{id:"hotel-problem",cat:"Seyahat",icon:"🛎️",acc:"UK",title:"Otel odası: Sorun bildirme",
- scene:"Londra'da otel odandasın. Klima çalışmıyor. Telefonu alıp resepsiyonu arıyorsun.",
+ ["y",[["Will do. Thanks!","Tamamdır. Teşekkürler!"],["Sounds good. Thanks for your help.","Tamam, yardımınız için teşekkürler."],["Perfect. Could you have someone bring our bags up?","Mükemmel. Çantalarımızı birinin yukarı çıkarmasını sağlayabilir misiniz?"]],"'Will do' = tamamdır. Çok yaygın, kısa ve doğal."],
+ ["n","Receptionist","Of course. Elevators are right around the corner on your left. Enjoy your stay!","Tabii ki. Asansörler köşeyi dönünce hemen solunuzda. İyi konaklamalar!"]
+ ],
+ bank:[
+ ["Yatak ve oda tipi",[
+  ["Could we get a room with a king bed?","King yataklı (en büyük çift kişilik) bir oda alabilir miyiz?"],
+  ["We'd like a room with one big bed for two people.","İki kişi için tek büyük yataklı bir oda istiyoruz."],
+  ["Do you have a room with two queen beds?","İki queen yataklı bir odanız var mı?","Arkadaşla/çocuklarla kalıyorsan en çok istenen oda."],
+  ["Is it possible to get two separate beds?","İki ayrı yatak almak mümkün mü?"],
+  ["We booked a double room.","Double oda ayırtmıştık.","UK'de 'double room' = iki kişilik tek yatak. 'twin room' = iki ayrı tek yatak."],
+  ["Could we have a twin room instead?","Onun yerine iki ayrı yataklı oda alabilir miyiz?","UK ve Avrupa'da kullanılır."],
+  ["Do you have any connecting rooms? We're traveling with our kids.","Bağlantılı odanız var mı? Çocuklarımızla seyahat ediyoruz.","'connecting rooms' = aralarında kapı olan iki oda."],
+  ["Could you put a crib in the room?","Odaya bir bebek yatağı koyabilir misiniz?","US 'crib', UK 'cot'."],
+  ["Is there a rollaway bed available?","Açılır ilave yatak var mı?"],
+  ["Is there any chance of an upgrade?","Upgrade (daha iyi oda) şansımız var mı?","Kibarca, gülümseyerek sor. Özellikle balayı, doğum günü gibi bir sebep söylersen şansın artar."],
+  ["We're celebrating our anniversary. Any chance of a room with a view?","Yıldönümümüzü kutluyoruz. Manzaralı oda şansı var mı?"]]],
+ ["Oda tercihleri",[
+  ["Could we get a quiet room, away from the elevator?","Asansörden uzak, sessiz bir oda alabilir miyiz?"],
+  ["Any chance we could get a room on a higher floor?","Daha üst katta oda alma şansımız var mı?"],
+  ["We'd prefer a non-smoking room.","Sigara içilmeyen oda tercih ederiz."],
+  ["Does the room have a bathtub or just a shower?","Odada küvet var mı yoksa sadece duş mu?"],
+  ["Is the room ready, or can we check in early?","Oda hazır mı, yoksa erken giriş yapabilir miyiz?"],
+  ["Can we leave our bags here until the room's ready?","Oda hazır olana kadar çantalarımızı burada bırakabilir miyiz?"]]],
+ ["Sorular",[
+  ["Is breakfast included?","Kahvaltı dahil mi?"],
+  ["What's the Wi-Fi password?","Wi-Fi şifresi ne?"],
+  ["Is there a resort fee or any extra charges?","Resort ücreti ya da ek ücret var mı?","ABD'de birçok otel 'resort fee' ya da 'destination fee' ekler, önceden sor."],
+  ["How much is the deposit for incidentals?","Ekstra harcamalar için depozito ne kadar?","'incidentals' = minibar, oda servisi gibi ekstra harcamalar. Kartında bloke edilir."],
+  ["Do you have parking? How much is it per night?","Otoparkınız var mı? Gecesi ne kadar?"],
+  ["What time does the gym open?","Spor salonu saat kaçta açılıyor?"],
+  ["Could you recommend a good place to eat around here?","Buralarda yemek yemek için iyi bir yer önerebilir misiniz?"]]]
+ ]},
+{id:"hotel-problem",cat:"Otel",icon:"🛎️",acc:"UK",title:"Odadan resepsiyonu arama",
+ scene:"Londra'da otel odandasın. Klima çalışmıyor, havlular eksik ve yarın geç çıkmak istiyorsun. Telefonu alıp resepsiyonu arıyorsun.",
  lines:[
  ["n","Reception","Good evening, reception, Sophie speaking. How can I help?","İyi akşamlar, resepsiyon, ben Sophie. Nasıl yardımcı olabilirim?"],
- ["y",[["Hi, I'm in room four-twelve. The air conditioning doesn't seem to be working.","Merhaba, 412 numaralı odadayım. Klima çalışmıyor gibi görünüyor."],["Hiya, this is room four-twelve. I think the air con's broken.","Merhaba, 412 numaralı oda. Sanırım klima bozuk."]],"'doesn't seem to be working' kibar şikâyet kalıbı. 'Hiya' İngiltere'de samimi 'merhaba'."],
+ ["y",[["Hi, I'm in room four-twelve. The air conditioning doesn't seem to be working.","Merhaba, 412 numaralı odadayım. Klima çalışmıyor gibi görünüyor."],["Hiya, this is room four-twelve. I think the air con's broken.","Merhaba, 412 numaralı oda. Sanırım klima bozuk."],["Hi, sorry to bother you. The heating in my room isn't coming on.","Merhaba, rahatsız ettiğim için kusura bakmayın. Odamdaki ısıtma açılmıyor."],["Hi, the shower in four-twelve has no hot water.","Merhaba, 412'deki duşta sıcak su yok."]],"'doesn't seem to be working' kibar şikâyet kalıbı. 'Hiya' İngiltere'de samimi 'merhaba'."],
  ["n","Reception","Oh, I'm so sorry about that. I'll send someone up to have a look straight away.","Ah, bunun için çok üzgünüm. Hemen birini bakmaya gönderiyorum.","'straight away' = hemen (İngiliz). Amerikalı 'right away' der."],
- ["y",[["Thanks. Also, could I get a couple of extra towels?","Teşekkürler. Bir de birkaç ekstra havlu alabilir miyim?"],["Lovely, thank you. And could you send up some extra towels as well?","Çok iyi, teşekkürler. Birkaç ekstra havlu da gönderebilir misiniz?"]],"'a couple of' = birkaç (tam iki olmak zorunda değil)."],
- ["n","Reception","Of course, no problem at all. Is there anything else I can do for you?","Tabii ki, hiç sorun değil. Sizin için yapabileceğim başka bir şey var mı?"],
- ["y",[["Actually, is there any chance of a late checkout tomorrow?","Aslında, yarın geç çıkış yapma şansım var mı?"],["Yeah, one more thing. Would it be possible to check out a bit later tomorrow?","Evet, bir şey daha. Yarın biraz daha geç çıkış yapmak mümkün olur mu?"]],"'Actually' cümle başında 'aslında/bu arada' anlamında çok kullanılır."],
+ ["y",[["Thanks. Also, could I get a couple of extra towels?","Teşekkürler. Bir de birkaç ekstra havlu alabilir miyim?"],["Lovely. Could you send up some extra pillows as well?","Çok iyi. Birkaç ekstra yastık da gönderebilir misiniz?"],["Thank you. And could someone bring up a phone charger?","Teşekkürler. Biri bir telefon şarj aleti getirebilir mi?"],["If it can't be fixed tonight, could I move to another room?","Bu gece tamir edilemezse başka bir odaya geçebilir miyim?"]],"'a couple of' = birkaç. 'send up' = yukarı göndermek."],
+ ["n","Reception","Of course, no problem at all. Is there anything else I can do for you?","Tabii ki, hiç sorun değil. Yapabileceğim başka bir şey var mı?"],
+ ["y",[["Actually, is there any chance of a late checkout tomorrow?","Aslında, yarın geç çıkış yapma şansım var mı?"],["Yes, could I get a wake-up call at seven, please?","Evet, saat yedide uyandırma servisi alabilir miyim lütfen?"],["Could you book me a taxi to Heathrow for tomorrow morning?","Yarın sabah için Heathrow'a bir taksi ayarlayabilir misiniz?"],["No, that's everything. Thanks.","Hayır, hepsi bu. Teşekkürler."]],"'Actually' cümle başında 'aslında/bu arada' anlamında çok kullanılır."],
  ["n","Reception","Let me just check. Yes, we can do half twelve for you. Is that alright?","Bir bakayım. Evet, size 12:30'u verebiliriz. Uygun mu?","'half twelve' = 12:30 (İngiliz). Amerikalı 'twelve-thirty' der."],
- ["y",[["Brilliant, that's perfect. Cheers.","Harika, mükemmel. Sağ olun."],["That's great, thanks so much.","Çok iyi, çok teşekkürler."]],"'Cheers' İngiltere'de 'teşekkürler' anlamına da gelir, sadece kadeh kaldırırken değil."],
+ ["y",[["Brilliant, that's perfect. Cheers.","Harika, mükemmel. Sağ olun."],["That's great, thanks so much.","Çok iyi, çok teşekkürler."],["Could you possibly make it one o'clock?","Acaba saat bir yapabilir misiniz?"]],"'Cheers' İngiltere'de 'teşekkürler' anlamına da gelir. 'Could you possibly...' çok kibar İngiliz rica kalıbı."],
  ["n","Reception","Lovely. Someone will be up in about ten minutes. Have a good evening.","Çok güzel. Yaklaşık on dakika içinde biri yukarıda olur. İyi akşamlar."]
-]},
-{id:"airport-checkin",cat:"Seyahat",icon:"✈️",acc:"US",title:"Havalimanı: Check-in kontuarı",
+ ],
+ bank:[
+ ["Odada sorun",[
+  ["The TV isn't working.","Televizyon çalışmıyor."],
+  ["The toilet won't stop running.","Tuvaletin suyu durmuyor."],
+  ["The sink is clogged.","Lavabo tıkandı.","US 'clogged', UK 'blocked'."],
+  ["My key card isn't working.","Anahtar kartım çalışmıyor.","Çok sık olur. Cevap: 'Let me reprogram it for you.'"],
+  ["I've locked myself out of my room.","Kendimi odanın dışında kilitli bıraktım."],
+  ["It's really noisy next door.","Yan oda çok gürültülü."],
+  ["The room hasn't been cleaned yet.","Oda henüz temizlenmedi."],
+  ["The Wi-Fi keeps dropping.","Wi-Fi sürekli kopuyor."],
+  ["There's a strong smell of smoke in the room.","Odada yoğun sigara kokusu var."]]],
+ ["İstekler",[
+  ["Could I get some extra towels, please?","Biraz ekstra havlu alabilir miyim lütfen?"],
+  ["Could you send up some more toilet paper?","Biraz daha tuvalet kâğıdı gönderebilir misiniz?"],
+  ["Do you have an iron I could borrow?","Ödünç alabileceğim bir ütünüz var mı?"],
+  ["Could I get a wake-up call at six-thirty?","Saat 6:30'da uyandırma servisi alabilir miyim?"],
+  ["I'd like to order room service.","Oda servisi sipariş etmek istiyorum."],
+  ["Please don't clean the room today.","Lütfen bugün odayı temizlemeyin."],
+  ["Could I extend my stay by one night?","Konaklamamı bir gece uzatabilir miyim?"]]]
+ ]},
+{id:"hotel-breakfast",cat:"Otel",icon:"🍳",acc:"US",title:"Otel kahvaltısı",
+ scene:"Otelin kahvaltı salonuna indin. Garson masaya geliyor.",
+ lines:[
+ ["n","Server","Good morning! Just one of you, or is someone joining you?","Günaydın! Tek misiniz, yoksa biri katılacak mı?"],
+ ["y",[["Just me, thanks.","Sadece ben, teşekkürler."],["Two of us. My wife's on her way down.","İki kişiyiz. Eşim aşağı iniyor."],["Table for two, please. Could we sit by the window?","İki kişilik masa lütfen. Cam kenarına oturabilir miyiz?"]],"'on her way down' = aşağı inmek üzere/yolda."],
+ ["n","Server","Sure. Are you doing the buffet this morning, or ordering off the menu?","Tabii. Bu sabah açık büfe mi, yoksa menüden mi sipariş edeceksiniz?"],
+ ["y",[["The buffet, please. Is that included in the room rate?","Açık büfe lütfen. Oda fiyatına dahil mi?"],["I'll order off the menu. Could I get two eggs over easy with bacon?","Menüden sipariş edeyim. Pastırmalı, iki tarafı hafif pişmiş iki yumurta alabilir miyim?"],["What comes with the continental breakfast?","Kontinental kahvaltıda neler var?"]],"Yumurta çeşitleri: scrambled (çırpılmış), sunny side up (sahanda, üstü çevrilmeden), over easy (iki tarafı, sarısı akışkan), over hard (iki tarafı, sarısı pişmiş), poached (haşlanmış kırık yumurta), boiled (haşlanmış)."],
+ ["n","Server","Can I get you started with some coffee or juice?","Kahve ya da meyve suyuyla başlayalım mı?"],
+ ["y",[["Coffee, please. Black is fine.","Kahve lütfen. Sade olsun."],["Could I get some hot tea with milk?","Sütlü sıcak çay alabilir miyim?"],["Just water for now, thanks.","Şimdilik sadece su, teşekkürler."],["Orange juice, please. Fresh-squeezed if you have it.","Portakal suyu lütfen. Varsa taze sıkılmış."]],"ABD'de 'tea' denince genelde poşet çay gelir. İstersen 'hot tea' de, yoksa buzlu çay gelebilir!"],
+ ["n","Server","You got it. Help yourself whenever you're ready, the buffet's right over there.","Tabii. Hazır olduğunuzda kendiniz alabilirsiniz, büfe hemen şurada.","'Help yourself' = buyrun, kendiniz alın."],
+ ["y",[["Thanks. Could I also get a to-go cup for later?","Teşekkürler. Sonrası için bir karton bardak da alabilir miyim?"],["Great. Is there anything gluten-free?","Harika. Glutensiz bir şey var mı?"],["Perfect, thank you.","Mükemmel, teşekkürler."]]],
+ ["n","Server","Sure thing. Just charge it to your room?","Tabii. Odanıza mı yazalım?"],
+ ["y",[["Yes, please. Room twelve-oh-four.","Evet lütfen. Oda 1204."],["Actually, I'll pay by card now.","Aslında şimdi kartla öderim."]],"Oda numaraları: 1204 = 'twelve-oh-four', 412 = 'four-twelve'."]
+ ],
+ bank:[
+ ["Kahvaltı siparişi",[
+  ["Could I get two eggs, scrambled?","İki tane çırpılmış yumurta alabilir miyim?"],
+  ["I'll have an omelet with cheese and mushrooms.","Peynirli mantarlı omlet alayım."],
+  ["Could I get whole wheat toast instead of white?","Beyaz yerine tam buğday tost ekmeği alabilir miyim?"],
+  ["Can I get the pancakes with the syrup on the side?","Pankek alabilir miyim, şurubu ayrı olsun?"],
+  ["Do you have any fresh fruit?","Taze meyveniz var mı?"],
+  ["Could I get some more coffee, please?","Biraz daha kahve alabilir miyim lütfen?","ABD'de kahve genelde 'refill' (bedava doldurma) olur."],
+  ["I'm allergic to nuts. Is there anything I should avoid?","Kuruyemişe alerjim var. Kaçınmam gereken bir şey var mı?"]]]
+ ]},
+{id:"hotel-checkout",cat:"Otel",icon:"🧾",acc:"US",title:"Check-out ve hesapta hata",
+ scene:"Çıkış yapıyorsun. Faturada minibardan hiç kullanmadığın bir şey yazıyor.",
+ lines:[
+ ["n","Receptionist","Good morning! Checking out?","Günaydın! Çıkış mı yapıyorsunuz?"],
+ ["y",[["Yes, room twelve-oh-four. Here are the keys.","Evet, oda 1204. Anahtarlar burada."],["Yep. Could I get a printed copy of the bill?","Evet. Faturanın basılı bir kopyasını alabilir miyim?"],["Morning! Yeah, we're all done.","Günaydın! Evet, işimiz bitti."]]],
+ ["n","Receptionist","Sure. How was everything with your stay?","Tabii. Konaklamanız nasıldı?"],
+ ["y",[["It was great, thanks. The room was really nice.","Harikaydı, teşekkürler. Oda çok güzeldi."],["Really good overall. The bed was super comfortable.","Genel olarak çok iyiydi. Yatak çok rahattı."],["Pretty good, but the Wi-Fi was a little slow.","Gayet iyiydi ama Wi-Fi biraz yavaştı."]]],
+ ["n","Receptionist","Glad to hear it. Here's your final bill. Everything look okay?","Sevindim. İşte son faturanız. Her şey yolunda mı?"],
+ ["y",[["Actually, there's a minibar charge here. I didn't use the minibar.","Aslında burada bir minibar ücreti var. Minibarı kullanmadım."],["Sorry, what's this charge for?","Pardon, bu ücret ne için?"],["I think I've been charged twice for parking.","Sanırım otopark için iki kez ücretlendirilmişim."]],"Fatura itirazında sakin ve net ol: 'I didn't use...', 'I think there's a mistake'."],
+ ["n","Receptionist","Oh, I'm sorry about that. Let me take that off for you. There you go, all fixed.","Ah, kusura bakmayın. Onu sizin için kaldırayım. İşte, düzeltildi."],
+ ["y",[["Thanks, I appreciate it.","Teşekkürler, minnettarım."],["Great. Could you email me the receipt?","Harika. Fişi e-postayla gönderebilir misiniz?"],["Perfect. Can we leave our bags here until this afternoon?","Mükemmel. Çantalarımızı öğleden sonraya kadar burada bırakabilir miyiz?"]]],
+ ["n","Receptionist","Absolutely. Here's your claim ticket. Safe travels!","Kesinlikle. Bagaj fişiniz burada. İyi yolculuklar!","'Safe travels' = iyi yolculuklar."]
+ ],
+ bank:[
+ ["Fatura ve çıkış",[
+  ["I think there's a mistake on my bill.","Sanırım faturamda bir hata var."],
+  ["I didn't order room service.","Oda servisi sipariş etmedim."],
+  ["Could you break down these charges for me?","Bu ücretleri benim için kalem kalem açıklayabilir misiniz?"],
+  ["When will the deposit be released?","Depozito ne zaman serbest bırakılacak?"],
+  ["Could you call me a cab to the airport?","Bana havalimanına bir taksi çağırabilir misiniz?"],
+  ["Do you have a shuttle to the airport?","Havalimanına servisiniz var mı?"]]]
+ ]},
+/* ====================== HAVALİMANI ====================== */
+{id:"airport-checkin",cat:"Havalimanı",icon:"✈️",acc:"US",title:"Check-in kontuarı",
  scene:"JFK havalimanındasın, Chicago uçuşun için check-in kontuarındasın. Bir valizin var.",
  lines:[
- ["n","Agent","Next in line, please! Hi, where are we flying to today?","Sıradaki lütfen! Merhaba, bugün nereye uçuyoruz?","Görevliler 'we' der: 'where are we flying' — samimi olmak için."],
- ["y",[["Hi, I'm flying to Chicago.","Merhaba, Chicago'ya uçuyorum."],["Chicago. Here's my passport.","Chicago. Pasaportum burada."]]],
+ ["n","Agent","Next in line, please! Hi, where are we flying to today?","Sıradaki lütfen! Merhaba, bugün nereye uçuyoruz?","Görevliler 'we' der: 'where are we flying', samimi olmak için."],
+ ["y",[["Hi, I'm flying to Chicago.","Merhaba, Chicago'ya uçuyorum."],["Chicago. Here's my passport.","Chicago. Pasaportum burada."],["Hi, I'm on the two o'clock to Chicago.","Merhaba, saat ikideki Chicago uçağındayım."]]],
  ["n","Agent","Great. Are you checking any bags today?","Harika. Bugün bagaj veriyor musunuz?"],
- ["y",[["Just the one.","Sadece bir tane."],["Yeah, I've got one bag to check.","Evet, vereceğim bir valizim var."]],"'Just the one' = sadece bir tane. Çok doğal kısa cevap."],
+ ["y",[["Just the one.","Sadece bir tane."],["Yeah, I've got one bag to check.","Evet, vereceğim bir valizim var."],["No, just a carry-on.","Hayır, sadece el bagajı."],["Two bags. Is the second one extra?","İki valiz. İkincisi ekstra ücretli mi?"]],"'carry-on' = el bagajı (US). İngiliz 'hand luggage' der."],
  ["n","Agent","Go ahead and pop it on the scale for me. Any lithium batteries or power banks in there?","Buyrun, teraziye koyun. İçinde lityum pil ya da powerbank var mı?","'Go ahead and...' = buyrun …yapın. 'pop it on' = (hızlıca) koyun."],
- ["y",[["No, my power bank's in my carry-on.","Hayır, powerbank'im el bagajımda."],["Nope, nothing like that.","Hayır, öyle bir şey yok."]],"'carry-on' = el bagajı (US). İngiliz 'hand luggage' der."],
+ ["y",[["No, my power bank's in my carry-on.","Hayır, powerbank'im el bagajımda."],["Nope, nothing like that.","Hayır, öyle bir şey yok."],["Oh, there might be one. Let me take it out.","Aa, bir tane olabilir. Çıkarayım."]]],
  ["n","Agent","Perfect. Do you have a seat preference? Window or aisle?","Mükemmel. Koltuk tercihiniz var mı? Cam kenarı mı koridor mu?"],
- ["y",[["Aisle, if possible.","Mümkünse koridor."],["Could I get a window seat?","Cam kenarı alabilir miyim?"]],"'aisle' okunuşu: 'ayl' — s harfi okunmaz!"],
- ["n","Agent","Okay, you're all set. Boarding starts at two-fifteen from gate B twenty-two. Have a good flight!","Tamam, her şey hazır. Biniş 14:15'te B22 kapısından başlıyor. İyi uçuşlar!","'You're all set' = her şey tamam, hazırsınız. Her yerde duyarsınız."],
- ["y",[["Thanks so much!","Çok teşekkürler!"],["Thank you, have a good one!","Teşekkürler, iyi günler!"]],"'Have a good one' = iyi günler/iyi akşamlar. Saatten bağımsız, çok Amerikan."]
-]},
-{id:"immigration",cat:"Seyahat",icon:"🛂",acc:"US",title:"Pasaport kontrolü",
+ ["y",[["Aisle, if possible.","Mümkünse koridor."],["Could I get a window seat?","Cam kenarı alabilir miyim?"],["Is there anything with extra legroom?","Bacak mesafesi geniş bir yer var mı?"],["Could I sit next to my colleague? We booked separately.","İş arkadaşımın yanına oturabilir miyim? Ayrı ayrı rezervasyon yaptık."]],"'aisle' okunuşu: 'ayl', s harfi okunmaz! 'legroom' = bacak mesafesi."],
+ ["n","Agent","Okay, you're all set. Boarding starts at two-fifteen from gate B twenty-two. Have a good flight!","Tamam, her şey hazır. Biniş 14:15'te B22 kapısından başlıyor. İyi uçuşlar!","'You're all set' = her şey tamam, hazırsınız."],
+ ["y",[["Thanks so much!","Çok teşekkürler!"],["Thank you. Is the flight on time?","Teşekkürler. Uçuş zamanında mı?"],["Thanks, have a good one!","Teşekkürler, iyi günler!"]],"'Have a good one' = iyi günler/akşamlar. Saatten bağımsız, çok Amerikan."]
+ ],
+ bank:[
+ ["Bagaj",[
+  ["How much is it for an extra bag?","Ekstra bir valiz ne kadar?"],
+  ["My bag is a little overweight. Can I move some things?","Valizim biraz fazla kilolu. Bazı şeyleri aktarabilir miyim?"],
+  ["Can I take this on board?","Bunu kabine alabilir miyim?"],
+  ["Is my bag checked all the way through to Istanbul?","Valizim İstanbul'a kadar direkt mi gidiyor?","Aktarmalı uçuşta çok önemli soru: 'checked through'."],
+  ["Could you put a fragile sticker on it?","Üzerine kırılabilir etiketi koyabilir misiniz?"]]],
+ ["Koltuk ve uçuş",[
+  ["Is there an exit row seat available?","Acil çıkış sırasında koltuk var mı?"],
+  ["Could I upgrade to business class?","Business class'a yükseltebilir miyim?"],
+  ["Which gate does it leave from?","Hangi kapıdan kalkıyor?"],
+  ["What time does boarding start?","Biniş saat kaçta başlıyor?"],
+  ["Is there a lounge I can use?","Kullanabileceğim bir bekleme salonu var mı?"]]]
+ ]},
+{id:"security",cat:"Havalimanı",icon:"🛃",acc:"US",title:"Güvenlik kontrolü",
+ scene:"Havalimanı güvenlik kontrolündesin. Görevli talimat veriyor.",
+ lines:[
+ ["n","Officer","Laptops and liquids out of your bag, please. Shoes, belts and jackets in the bin.","Laptop ve sıvılar çantadan dışarı lütfen. Ayakkabı, kemer ve ceketler kutuya.","'bin' = gri plastik kutu."],
+ ["y",[["Do I need to take my shoes off too?","Ayakkabılarımı da çıkarmam gerekiyor mu?"],["Is a tablet okay to leave in the bag?","Tableti çantada bırakmak sorun olur mu?"],["Sure. Where do I put my phone?","Tabii. Telefonumu nereye koyayım?"]]],
+ ["n","Officer","Yep, shoes off. Phone goes in the bin too. Step through when I wave you forward.","Evet, ayakkabılar çıkacak. Telefon da kutuya. Sizi el ile çağırdığımda geçin."],
+ ["y",[["Okay. Should I raise my arms?","Tamam. Kollarımı kaldırmalı mıyım?"],["Got it.","Anladım."]]],
+ ["n","Officer","Sir, is this your bag? I need to take a quick look inside.","Beyefendi, bu çanta sizin mi? İçine hızlıca bakmam gerekiyor."],
+ ["y",[["Yes, that's mine. Go ahead.","Evet, benim. Buyrun."],["Sure. I think it might be the water bottle.","Tabii. Sanırım su şişesi olabilir."],["Yes. There's a laptop charger in there.","Evet. İçinde laptop şarj aleti var."]]],
+ ["n","Officer","Yeah, this bottle's over the limit. You can toss it or go back and drink it.","Evet, bu şişe limitin üzerinde. Atabilirsiniz ya da geri dönüp içebilirsiniz.","'toss' = atmak (çok yaygın)."],
+ ["y",[["No worries, you can toss it.","Sorun değil, atabilirsiniz."],["Oh, sorry. I totally forgot about that.","Ah, pardon. Tamamen unutmuşum."]]],
+ ["n","Officer","Alright, you're good. Have a nice flight.","Tamam, geçebilirsiniz. İyi uçuşlar."]
+ ]},
+{id:"flight-delay",cat:"Havalimanı",icon:"⏰",acc:"US",title:"Uçuş iptali ve yeni bilet",
+ scene:"Uçuşun iptal edildi ve aktarma uçağını kaçıracaksın. Kapıdaki görevliye gidiyorsun.",
+ lines:[
+ ["y",[["Hi, my flight to Chicago just got canceled. What are my options?","Merhaba, Chicago uçuşum az önce iptal edildi. Seçeneklerim neler?"],["Excuse me, I'm going to miss my connection. Can you help me?","Pardon, aktarma uçuşumu kaçıracağım. Yardımcı olabilir misiniz?"],["Hi, the board says my flight's delayed three hours. Is that right?","Merhaba, ekranda uçuşum üç saat rötarlı yazıyor. Doğru mu?"]],"'What are my options?' = seçeneklerim neler? Her sorunlu durumda kullanılır. US 'canceled', UK 'cancelled' (anlamı aynı)."],
+ ["n","Agent","I'm really sorry about that. The earliest I can get you on is tomorrow at seven a.m.","Bunun için çok üzgünüm. Sizi koyabileceğim en erken uçuş yarın sabah yedide."],
+ ["y",[["Is there nothing tonight? Even on another airline?","Bu gece hiçbir şey yok mu? Başka bir havayolunda bile?"],["Could you put me on standby for anything earlier?","Daha erken bir şey için beni yedek listesine koyabilir misiniz?"],["Okay, I'll take the seven a.m.","Tamam, sabah yedidekini alayım."]],"'standby' = boş yer çıkarsa binmek için yedek liste."],
+ ["n","Agent","Let me check. No, everything tonight is full, I'm afraid. I'll book you on the seven a.m.","Bakayım. Hayır, maalesef bu geceki her şey dolu. Sizi sabah yedidekine yazıyorum."],
+ ["y",[["Will the airline cover a hotel for tonight?","Havayolu bu gece için otel karşılayacak mı?"],["Can I get a meal voucher?","Yemek kuponu alabilir miyim?"],["What happens to my checked bag?","Teslim ettiğim valizime ne olacak?"]],"'cover' = (masrafı) karşılamak. 'voucher' = kupon/çek."],
+ ["n","Agent","Yes, since it's a cancellation, here's a hotel voucher and a meal voucher. Your bag will be transferred automatically.","Evet, iptal olduğu için işte otel kuponu ve yemek kuponu. Valiziniz otomatik aktarılacak."],
+ ["y",[["Thanks, I really appreciate your help.","Teşekkürler, yardımınız için gerçekten minnettarım."],["Great. How do I get to the hotel?","Harika. Otele nasıl giderim?"]]],
+ ["n","Agent","There's a free shuttle outside door four. It runs every twenty minutes.","Dördüncü kapının önünde ücretsiz servis var. Her yirmi dakikada bir kalkıyor."]
+ ],
+ bank:[
+ ["Rötar ve iptal",[
+  ["How long is the delay?","Rötar ne kadar?"],
+  ["Why is the flight delayed?","Uçuş neden rötarlı?"],
+  ["Am I entitled to compensation?","Tazminat hakkım var mı?","Avrupa'da (UK/EU) rötar ve iptallerde yasal tazminat hakkın olabilir."],
+  ["I have a tight connection in Frankfurt.","Frankfurt'ta aktarma sürem çok kısa."],
+  ["Can you rebook me on the next flight?","Beni bir sonraki uçuşa aktarabilir misiniz?"],
+  ["My bag didn't make it. Where do I report it?","Valizim gelmedi. Nereye bildiririm?"]]]
+ ]},
+{id:"plane",cat:"Havalimanı",icon:"💺",acc:"UK",title:"Uçakta",
+ scene:"Uçaktasın. Birisi senin koltuğunda oturuyor, sonra kabin görevlisi servis yapıyor.",
+ lines:[
+ ["y",[["Excuse me, I think you might be in my seat. I'm fourteen C.","Pardon, sanırım benim koltuğumdasınız. Ben 14C'yim."],["Sorry, is this fourteen C?","Pardon, burası 14C mi?"]],"Doğrudan 'You're in my seat' demek kaba durabilir. 'I think you might be...' çok daha kibar."],
+ ["n","Passenger","Oh, sorry! I'm fifteen C. My mistake.","Ah, pardon! Ben 15C'yim. Benim hatam."],
+ ["y",[["No worries at all.","Hiç sorun değil."],["No problem. Could you help me with my bag?","Sorun değil. Çantamı yerleştirmeme yardım eder misiniz?"]]],
+ ["n","Cabin crew","Would you like anything to drink? We've got tea, coffee, juices and soft drinks.","İçecek bir şey ister misiniz? Çay, kahve, meyve suları ve meşrubatlarımız var."],
+ ["y",[["Could I have a tea with milk, please?","Sütlü bir çay alabilir miyim lütfen?"],["Just some water, please.","Sadece biraz su lütfen."],["What are the meal options?","Yemek seçenekleri neler?"],["A coffee, please. Black, no sugar.","Bir kahve lütfen. Sade, şekersiz."]]],
+ ["n","Cabin crew","We've got chicken with rice or the vegetarian pasta.","Pilavlı tavuk ya da vejetaryen makarnamız var."],
+ ["y",[["I'll go for the chicken, please.","Tavuğu alayım lütfen."],["The pasta sounds good, thanks.","Makarna iyi görünüyor, teşekkürler."],["I'm alright, thanks. I'm not hungry.","Gerek yok, teşekkürler. Aç değilim."]],"UK'de 'I'm alright' / 'I'm fine, thanks' = istemem. 'I'll go for...' = …'i seçeyim."],
+ ["n","Cabin crew","Lovely. Could you put your seat up for me, please? We'll be serving in a moment.","Çok güzel. Koltuğunuzu dikleştirebilir misiniz lütfen? Birazdan servis yapacağız."],
+ ["y",[["Oh, sorry. Of course.","Ah, pardon. Tabii ki."],["Sure. Could I also get a blanket?","Tabii. Bir de battaniye alabilir miyim?"]]]
+ ],
+ bank:[
+ ["Uçakta",[
+  ["Do you mind if I recline my seat?","Koltuğumu yatırsam sorun olur mu?"],
+  ["Could I swap seats with you so I can sit with my family?","Ailemle oturabilmem için yer değiştirebilir miyiz?"],
+  ["Excuse me, could I squeeze past?","Pardon, geçebilir miyim?","Koridora çıkmak için cam kenarındaki birinin en doğal cümlesi."],
+  ["How long until we land?","İnmemize ne kadar var?"],
+  ["Do I need to fill out a customs form?","Gümrük formu doldurmam gerekiyor mu?"],
+  ["Could I get another blanket, please?","Bir battaniye daha alabilir miyim lütfen?"],
+  ["My headphones aren't working.","Kulaklığım çalışmıyor."]]]
+ ]},
+{id:"immigration",cat:"Havalimanı",icon:"🛂",acc:"US",title:"Pasaport kontrolü",
  scene:"ABD'ye indin, pasaport kontrolündesin. Memur sorular soruyor. Kısa ve net cevap ver.",
  lines:[
  ["n","Officer","Next. Passport, please. What's the purpose of your visit?","Sıradaki. Pasaport lütfen. Ziyaretinizin amacı nedir?"],
- ["y",[["I'm here on business.","İş için buradayım."],["Just tourism. I'm here on vacation.","Sadece turizm. Tatil için buradayım."]],"'on business' / 'on vacation' kalıpları. İngiliz 'on holiday' der."],
+ ["y",[["I'm here on business.","İş için buradayım."],["Just tourism. I'm here on vacation.","Sadece turizm. Tatil için buradayım."],["I'm visiting family.","Ailemi ziyaret ediyorum."],["I'm attending a conference.","Bir konferansa katılıyorum."]],"'on business' / 'on vacation' kalıpları. İngiliz 'on holiday' der."],
  ["n","Officer","How long are you planning to stay?","Ne kadar kalmayı planlıyorsunuz?"],
- ["y",[["About a week.","Yaklaşık bir hafta."],["Ten days. I fly back on the twentieth.","On gün. Ayın yirmisinde dönüyorum."]]],
+ ["y",[["About a week.","Yaklaşık bir hafta."],["Ten days. I fly back on the twentieth.","On gün. Ayın yirmisinde dönüyorum."],["Just five days.","Sadece beş gün."]]],
  ["n","Officer","Where are you staying?","Nerede kalıyorsunuz?"],
- ["y",[["At a hotel downtown.","Şehir merkezinde bir otelde."],["I'm staying with a friend in Brooklyn.","Brooklyn'de bir arkadaşımda kalıyorum."]],"'downtown' = şehir merkezi (US)."],
+ ["y",[["At a hotel downtown.","Şehir merkezinde bir otelde."],["I'm staying with a friend in Brooklyn.","Brooklyn'de bir arkadaşımda kalıyorum."],["At the Hilton near Times Square.","Times Square yakınındaki Hilton'da."]],"'downtown' = şehir merkezi (US)."],
  ["n","Officer","What do you do for work?","Ne iş yapıyorsunuz?","'What do you do?' tek başına da 'Ne iş yapıyorsun?' demektir."],
- ["y",[["I'm a sales manager at a tech company.","Bir teknoloji şirketinde satış müdürüyüm."],["I work in finance.","Finans sektöründe çalışıyorum."]],"Mesleği söylerken 'I work in...' (sektör) çok doğal."],
- ["n","Officer","Okay. Put your right four fingers on the scanner. Now your thumb. And look at the camera.","Tamam. Sağ elinizin dört parmağını tarayıcıya koyun. Şimdi başparmağınızı. Ve kameraya bakın."],
- ["y",[["Sure.","Tabii."],["Like this?","Böyle mi?"]]],
- ["n","Officer","Alright, you're good to go. Welcome to the United States.","Tamam, geçebilirsiniz. Amerika Birleşik Devletleri'ne hoş geldiniz.","'You're good to go' = hazırsınız/geçebilirsiniz."],
+ ["y",[["I'm a sales manager at a tech company.","Bir teknoloji şirketinde satış müdürüyüm."],["I work in finance.","Finans sektöründe çalışıyorum."],["I run my own business.","Kendi işimi yönetiyorum."]],"'I work in...' (sektör), 'I run my own business' (kendi işim var) çok doğal."],
+ ["n","Officer","Anything to declare? Any food, cash over ten thousand dollars?","Beyan edeceğiniz bir şey var mı? Yiyecek, on bin doları aşan nakit?"],
+ ["y",[["No, nothing to declare.","Hayır, beyan edecek bir şeyim yok."],["Just some Turkish delight as a gift. Is that okay?","Sadece hediye olarak biraz lokum. Sorun olur mu?"]],"Yiyecek varsa mutlaka söyle. Söylemezsen ceza alabilirsin."],
+ ["n","Officer","That's fine. Alright, you're good to go. Welcome to the United States.","Sorun değil. Tamam, geçebilirsiniz. Amerika Birleşik Devletleri'ne hoş geldiniz.","'You're good to go' = hazırsınız/geçebilirsiniz."],
  ["y",[["Thank you, have a good day!","Teşekkürler, iyi günler!"],["Thanks!","Teşekkürler!"]]]
-]},
-{id:"lost-luggage",cat:"Seyahat",icon:"🧳",acc:"UK",title:"Kayıp bagaj",
+ ]},
+{id:"lost-luggage",cat:"Havalimanı",icon:"🧳",acc:"UK",title:"Kayıp bagaj",
  scene:"Heathrow'a indin ama valizin bant üzerinde çıkmadı. Kayıp bagaj ofisine gidiyorsun.",
  lines:[
  ["n","Agent","Hi there, how can I help?","Merhaba, nasıl yardımcı olabilirim?"],
- ["y",[["Hi, my suitcase didn't come out on the belt.","Merhaba, valizim banttan çıkmadı."],["Hi, I think my luggage has gone missing.","Merhaba, sanırım bagajım kayboldu."]],"'gone missing' = kaybolmak (İngilizler çok kullanır)."],
+ ["y",[["Hi, my suitcase didn't come out on the belt.","Merhaba, valizim banttan çıkmadı."],["Hi, I think my luggage has gone missing.","Merhaba, sanırım bagajım kayboldu."],["Hi, my bag's arrived damaged. The handle's broken.","Merhaba, çantam hasarlı geldi. Sapı kırık."]],"'gone missing' = kaybolmak (İngilizler çok kullanır)."],
  ["n","Agent","Oh no, sorry to hear that. Which flight were you on?","Ah hayır, buna üzüldüm. Hangi uçuştaydınız?"],
  ["y",[["The Istanbul flight, TK nineteen eighty.","İstanbul uçuşu, TK1980."],["I just came in from Istanbul.","Az önce İstanbul'dan geldim."]]],
  ["n","Agent","Can you describe the bag for me?","Çantayı bana tarif edebilir misiniz?"],
- ["y",[["It's a large black suitcase with a red tag on the handle.","Büyük siyah bir valiz, sapında kırmızı bir etiket var."],["It's a medium-sized grey one, hard shell, with wheels.","Orta boy, gri, sert kabuklu, tekerlekli."]]],
+ ["y",[["It's a large black suitcase with a red tag on the handle.","Büyük siyah bir valiz, sapında kırmızı bir etiket var."],["It's a medium-sized grey one, hard shell, with wheels.","Orta boy, gri, sert kabuklu, tekerlekli."],["It's a navy duffel bag with my name on it.","Üzerinde adım yazan lacivert bir spor çantası."]]],
  ["n","Agent","Right, I can see it's still in Istanbul. It should be on the next flight, arriving tonight.","Tamam, hâlâ İstanbul'da olduğunu görüyorum. Bir sonraki uçuşla, bu akşam gelmesi lazım."],
- ["y",[["Can you have it delivered to my hotel?","Otelime teslim ettirebilir misiniz?"],["Is there any way you could send it to my hotel?","Otelime göndermenizin bir yolu var mı?"]],"'have something delivered' = bir şeyi teslim ettirmek (yaptırma yapısı)."],
+ ["y",[["Can you have it delivered to my hotel?","Otelime teslim ettirebilir misiniz?"],["Is there any way you could send it to my hotel?","Otelime göndermenizin bir yolu var mı?"]],"'have something delivered' = bir şeyi teslim ettirmek."],
  ["n","Agent","Absolutely. Just fill in this form with the address and a phone number, and we'll drop it off tomorrow morning.","Kesinlikle. Bu formu adres ve telefon numarasıyla doldurun, yarın sabah bırakırız.","'fill in' (UK) = 'fill out' (US) = formu doldurmak."],
- ["y",[["Brilliant. And in the meantime, can I claim for essentials?","Harika. Bu arada, temel ihtiyaçlarım için masraf talep edebilir miyim?"],["Okay, thanks. Do I get a reference number?","Tamam, teşekkürler. Bir referans numarası alacak mıyım?"]],"'in the meantime' = bu arada/o zamana kadar."],
+ ["y",[["Brilliant. And in the meantime, can I claim for essentials?","Harika. Bu arada temel ihtiyaçlarım için masraf talep edebilir miyim?"],["Okay, thanks. Do I get a reference number?","Tamam, teşekkürler. Bir referans numarası alacak mıyım?"]],"'in the meantime' = bu arada/o zamana kadar."],
  ["n","Agent","Yes, keep your receipts and you can claim them back. Here's your reference number.","Evet, fişlerinizi saklayın, parasını geri talep edebilirsiniz. Referans numaranız bu."]
-]},
-{id:"taxi",cat:"Seyahat",icon:"🚕",acc:"US",title:"Uber / Taksi",
+ ]},
+/* ====================== ULAŞIM ====================== */
+{id:"taxi",cat:"Ulaşım",icon:"🚕",acc:"US",title:"Uber / Taksi",
  scene:"Havalimanından Uber çağırdın. Araba geldi, şoför camı açıyor.",
  lines:[
  ["n","Driver","Hey, are you Altug?","Selam, Altuğ siz misiniz?"],
- ["y",[["Yep, that's me.","Evet, benim."],["That's me. Can I put my bag in the trunk?","Benim. Çantamı bagaja koyabilir miyim?"]],"'trunk' = bagaj (US). İngiliz 'boot' der."],
+ ["y",[["Yep, that's me.","Evet, benim."],["That's me. Can I put my bag in the trunk?","Benim. Çantamı bagaja koyabilir miyim?"],["Yeah. Are you Mike? Just checking.","Evet. Mike siz misiniz? Kontrol ediyorum."]],"'trunk' = bagaj (US). İngiliz 'boot' der."],
  ["n","Driver","Sure, hop in. Heading to the Hyatt downtown, right?","Tabii, atlayın. Merkezdeki Hyatt'a gidiyoruz, değil mi?","'hop in' = atla/bin (samimi)."],
- ["y",[["That's right. How long will it take, roughly?","Doğru. Aşağı yukarı ne kadar sürer?"],["Yeah. Is traffic bad right now?","Evet. Şu an trafik kötü mü?"]],"'roughly' = aşağı yukarı, yaklaşık."],
+ ["y",[["That's right. How long will it take, roughly?","Doğru. Aşağı yukarı ne kadar sürer?"],["Yeah. Is traffic bad right now?","Evet. Şu an trafik kötü mü?"],["Actually, could we make a quick stop at a pharmacy on the way?","Aslında yolda bir eczanede kısa bir mola verebilir miyiz?"]],"'roughly' = aşağı yukarı. 'on the way' = yol üstünde."],
  ["n","Driver","Not too bad. Maybe twenty, twenty-five minutes.","Çok kötü değil. Belki yirmi, yirmi beş dakika."],
- ["y",[["Perfect. Mind if I charge my phone?","Harika. Telefonumu şarj etsem sorun olur mu?"],["Cool. Do you have a charger I could use?","Güzel. Kullanabileceğim bir şarj aletiniz var mı?"]],"'Mind if I...?' = …sam sorun olur mu? Cevap 'No, go ahead' (hayır, buyrun) olur — 'no' = sorun yok!"],
- ["n","Driver","Go for it. The cable's right there.","Buyrun. Kablo hemen orada."],
- ["y",[["Could you drop me off at the side entrance?","Beni yan girişte bırakabilir misiniz?"],["You can just drop me off here, that's fine.","Beni burada bırakabilirsiniz, sorun yok."]],"'drop someone off' = birini bir yere bırakmak. 'pick up' = almak."],
+ ["y",[["Perfect. Mind if I charge my phone?","Harika. Telefonumu şarj etsem sorun olur mu?"],["Cool. Could you turn the AC up a little?","Güzel. Klimayı biraz açabilir misiniz?"],["Great. Could you turn the music down a bit? I need to make a call.","Harika. Müziği biraz kısabilir misiniz? Bir arama yapmam lazım."]],"'Mind if I...?' = …sam sorun olur mu? Cevap 'No, go ahead' olur, 'no' = sorun yok!"],
+ ["n","Driver","Go for it. No problem.","Buyrun. Sorun değil."],
+ ["y",[["Could you drop me off at the side entrance?","Beni yan girişte bırakabilir misiniz?"],["You can just drop me off here, that's fine.","Beni burada bırakabilirsiniz, sorun yok."],["It's the next right, then the second building on the left.","Bir sonraki sağ, sonra soldaki ikinci bina."]],"'drop someone off' = bırakmak. 'pick up' = almak."],
  ["n","Driver","No problem. Here we are.","Sorun değil. İşte geldik."],
- ["y",[["Thanks, have a good one!","Teşekkürler, iyi günler!"],["Appreciate it, take care!","Sağ olun, kendinize iyi bakın!"]],"'Appreciate it' = sağ ol (I'm atlanmış hali, çok yaygın)."]
-]},
+ ["y",[["Thanks, have a good one!","Teşekkürler, iyi günler!"],["Appreciate it, take care!","Sağ olun, kendinize iyi bakın!"]],"'Appreciate it' = sağ ol. Uber'de bahşiş uygulamadan verilir."]
+ ],
+ bank:[
+ ["Taksi ve Uber",[
+  ["Could you take me to this address?","Beni bu adrese götürebilir misiniz?"],
+  ["How much will it be to the airport, roughly?","Havalimanına aşağı yukarı ne kadar tutar?"],
+  ["Can I pay by card?","Kartla ödeyebilir miyim?"],
+  ["Could you wait here for five minutes?","Burada beş dakika bekleyebilir misiniz?"],
+  ["Keep the change.","Üstü kalsın."],
+  ["I think we're going the wrong way.","Sanırım yanlış yöne gidiyoruz."],
+  ["I left my phone in your car.","Telefonumu arabanızda unuttum."]]]
+ ]},
+{id:"car-rental",cat:"Ulaşım",icon:"🚗",acc:"US",title:"Araba kiralama",
+ scene:"Havalimanındaki araç kiralama ofisindesin. Online rezervasyonun var.",
+ lines:[
+ ["n","Agent","Hi! Do you have a reservation with us?","Merhaba! Bizde rezervasyonunuz var mı?"],
+ ["y",[["Yes, it's under Demir. I booked a midsize car.","Evet, Demir adına. Orta boy bir araç ayırttım."],["Yeah, here's my confirmation number.","Evet, onay numaram burada."]]],
+ ["n","Agent","Great. I'll need your driver's license and a credit card. Would you like to add our full coverage insurance?","Harika. Ehliyetinize ve kredi kartınıza ihtiyacım var. Tam kapsamlı sigortamızı eklemek ister misiniz?"],
+ ["y",[["What does it cover exactly?","Tam olarak neyi kapsıyor?"],["How much is that per day?","Günlüğü ne kadar?"],["No thanks, my credit card covers it.","Hayır teşekkürler, kredi kartım karşılıyor."],["Yes, I'd like full coverage.","Evet, tam kapsamlı istiyorum."]],"'coverage' = sigorta kapsamı. Kiralamada en çok para buradan çıkar, ne kapsadığını mutlaka sor."],
+ ["n","Agent","It covers any damage to the car, with zero deductible. It's twenty-nine a day.","Araçtaki her türlü hasarı karşılıyor, muafiyet sıfır. Günlüğü yirmi dokuz dolar.","'deductible' = muafiyet (hasarda senin ödediğin kısım)."],
+ ["y",[["Okay, I'll take it.","Tamam, alıyorum."],["I'll pass, thanks.","Almayayım, teşekkürler."]],"'I'll pass' = almayayım/geçeyim. Bir teklifi reddetmenin doğal yolu."],
+ ["n","Agent","Got it. Do you want to prepay for fuel, or bring it back full?","Anladım. Yakıtı önceden ödemek mi istersiniz, yoksa dolu mu getirirsiniz?"],
+ ["y",[["I'll bring it back full.","Dolu getiririm."],["Is there a gas station near the airport?","Havalimanının yakınında benzinlik var mı?"],["Does the car have GPS?","Arabada navigasyon var mı?"]],"US 'gas' = benzin. UK 'petrol'. 'gas station' (US) = 'petrol station' (UK)."],
+ ["n","Agent","There's one right before the return lot. Your car's in spot twenty-four. Have a great trip!","İade otoparkının hemen öncesinde bir tane var. Arabanız 24 numaralı yerde. İyi yolculuklar!"]
+ ],
+ bank:[
+ ["Araç kiralama",[
+  ["Is it automatic or manual?","Otomatik mi manuel mi?","ABD'de neredeyse tümü otomatiktir. Avrupa'da manuel yaygın."],
+  ["Can I add a second driver?","İkinci bir sürücü ekleyebilir miyim?"],
+  ["Is there a mileage limit?","Kilometre sınırı var mı?","ABD'de 'mileage' (mil). 'Unlimited mileage' = sınırsız."],
+  ["There's a scratch on the bumper. Can you note it down?","Tamponda bir çizik var. Not alabilir misiniz?","Arabayı teslim almadan önce mutlaka fotoğraf çek."],
+  ["Where do I return the car?","Arabayı nereye iade ediyorum?"],
+  ["The check engine light is on.","Motor arıza lambası yanıyor."],
+  ["Do you have anything bigger? We've got a lot of luggage.","Daha büyük bir şeyiniz var mı? Çok bagajımız var."]]]
+ ]},
+{id:"directions",cat:"Ulaşım",icon:"🗺️",acc:"UK",title:"Yol sorma",
+ scene:"Londra sokaklarındasın, telefonunun şarjı bitti. Birine en yakın metro istasyonunu soruyorsun.",
+ lines:[
+ ["y",[["Excuse me, sorry to bother you. Do you know where the nearest Tube station is?","Pardon, rahatsız ettiğim için kusura bakmayın. En yakın metro istasyonu nerede biliyor musunuz?"],["Sorry, could you tell me how to get to the Tube?","Pardon, metroya nasıl gidebileceğimi söyleyebilir misiniz?"],["Hi, sorry. Am I going the right way for the British Museum?","Merhaba, pardon. British Museum için doğru yolda mıyım?"]],"İngilizler yabancıya hep 'Sorry' ile başlar. 'the Tube' = Londra metrosu."],
+ ["n","Local","Yeah, sure. Go straight down here, take the second left, and it's just on your right.","Evet, tabii. Buradan düz gidin, ikinci soldan dönün, hemen sağınızda."],
+ ["y",[["Second left, then it's on the right?","İkinci sol, sonra sağda mı?"],["Sorry, could you say that again?","Pardon, tekrar söyler misiniz?"],["Is it walking distance?","Yürüme mesafesinde mi?"]],"Tarifi tekrar ederek teyit etmek çok doğal ve akıllıca."],
+ ["n","Local","That's it. It's about a five-minute walk. You can't miss it.","Aynen. Yürüyerek beş dakika kadar. Kaçırmanız imkânsız.","'You can't miss it' = kesin görürsünüz."],
+ ["y",[["Brilliant, thanks so much.","Harika, çok teşekkürler."],["Cheers, really appreciate it.","Sağ olun, gerçekten minnettarım."]]],
+ ["n","Local","No worries. Enjoy London!","Ne demek. Londra'nın tadını çıkarın!"]
+ ],
+ bank:[
+ ["Yol sorma",[
+  ["How do I get to the city centre from here?","Buradan şehir merkezine nasıl giderim?"],
+  ["Which line do I take to get to Oxford Street?","Oxford Street'e gitmek için hangi hattı almalıyım?"],
+  ["Is this the right platform for Brighton?","Brighton için doğru peron bu mu?"],
+  ["How far is it from here?","Buradan ne kadar uzakta?"],
+  ["Could you show me on the map?","Haritada gösterebilir misiniz?"],
+  ["Where can I top up my Oyster card?","Oyster kartıma nereden para yükleyebilirim?","'top up' = (kart/telefon) bakiye yüklemek (UK)."],
+  ["Does this bus go to Victoria?","Bu otobüs Victoria'ya gidiyor mu?"]]]
+ ]},
+
+/* ====================== YEME-İÇME ====================== */
 {id:"coffee",cat:"Yeme-İçme",icon:"☕",acc:"US",title:"Kahve siparişi",
  scene:"Sabah, kalabalık bir kahve dükkanındasın. Sıra sende.",
  lines:[
  ["n","Barista","Hi! What can I get started for you?","Merhaba! Size ne hazırlayalım?"],
- ["y",[["Can I get a medium iced latte?","Orta boy buzlu latte alabilir miyim?"],["Hi, could I get a large coffee, please?","Merhaba, büyük bir kahve alabilir miyim lütfen?"]],"Kitap: 'I would like a coffee.' Gerçek: 'Can I get a...?' Amerikalılar siparişi hep böyle verir."],
+ ["y",[["Can I get a medium iced latte?","Orta boy buzlu latte alabilir miyim?"],["Hi, could I get a large coffee, please?","Merhaba, büyük bir kahve alabilir miyim lütfen?"],["Can I get a small cappuccino with an extra shot?","Ekstra shot'lı küçük bir cappuccino alabilir miyim?"],["What do you recommend? Something not too sweet.","Ne önerirsiniz? Çok tatlı olmayan bir şey."]],"Kitap: 'I would like a coffee.' Gerçek: 'Can I get a...?' Amerikalılar siparişi hep böyle verir."],
  ["n","Barista","Sure thing. What kind of milk would you like?","Tabii. Nasıl bir süt istersiniz?","'Sure thing' = tabii, olur."],
- ["y",[["Oat milk, please.","Yulaf sütü lütfen."],["Just regular is fine.","Normal olsun, yeterli."]]],
+ ["y",[["Oat milk, please.","Yulaf sütü lütfen."],["Just regular is fine.","Normal olsun, yeterli."],["Could I get it with skim milk?","Yağsız sütle alabilir miyim?"],["Almond milk, and could you make it extra hot?","Badem sütü, bir de ekstra sıcak yapabilir misiniz?"]]],
  ["n","Barista","Anything else for you?","Başka bir şey?"],
- ["y",[["That's it, thanks.","Bu kadar, teşekkürler."],["Can I also get a blueberry muffin?","Bir de yaban mersinli muffin alabilir miyim?"]],"'That's it' = bu kadar. Kısa ve doğal."],
+ ["y",[["That's it, thanks.","Bu kadar, teşekkürler."],["Can I also get a blueberry muffin?","Bir de yaban mersinli muffin alabilir miyim?"],["Could I get a croissant, warmed up?","Isıtılmış bir kruvasan alabilir miyim?"]],"'That's it' = bu kadar."],
  ["n","Barista","For here or to go?","Burada mı, götürmek için mi?"],
  ["y",[["To go, please.","Götürmek için lütfen."],["For here.","Burada."]],"'to go' (US) = paket. İngiliz 'takeaway' der: 'Eat in or take away?'"],
  ["n","Barista","And what's the name for the order?","Sipariş hangi isimle olsun?"],
  ["y",[["It's Al. A-L.","Al. A-L."],["Altug. A-L-T-U-G.","Altuğ. A-L-T-U-G."]],"Uzun isimlerde kısa bir 'coffee name' kullanmak çok yaygın."],
- ["n","Barista","Perfect. That'll be six seventy-five. You can tap whenever you're ready.","Harika. 6,75 dolar. Hazır olduğunuzda kartı okutabilirsiniz.","Fiyatlar 'six seventy-five' diye söylenir; 'six dollars and seventy-five cents' denmez."],
- ["y",[["Here you go.","Buyrun."],["Thanks!","Teşekkürler!"]]],
+ ["n","Barista","Perfect. That'll be six seventy-five. You can tap whenever you're ready.","Harika. 6,75 dolar. Hazır olduğunuzda kartı okutabilirsiniz.","Fiyatlar 'six seventy-five' diye söylenir."],
+ ["y",[["Here you go.","Buyrun."],["Can I pay with my phone?","Telefonumla ödeyebilir miyim?"]]],
  ["n","Barista","You're all set. It'll be ready at the end of the counter.","Tamamdır. Tezgâhın sonunda hazır olacak."]
-]},
+ ],
+ bank:[
+ ["Kahve siparişi",[
+  ["Can I get a decaf?","Kafeinsiz bir kahve alabilir miyim?"],
+  ["Could I get that with no sugar?","Şekersiz alabilir miyim?"],
+  ["Can I get light ice?","Az buzlu alabilir miyim?"],
+  ["Could you leave some room for milk?","Süt için biraz yer bırakabilir misiniz?","Filtre kahvede çok kullanılır."],
+  ["Sorry, I think this one's mine. I ordered oat milk.","Pardon, sanırım bu benim. Yulaf sütü istemiştim."],
+  ["Do you have Wi-Fi here?","Burada Wi-Fi var mı?"],
+  ["Is anyone sitting here?","Burada oturan var mı?","Kafede boş sandalye için en doğal soru."]]]
+ ]},
 {id:"restaurant",cat:"Yeme-İçme",icon:"🍽️",acc:"US",title:"Restoranda akşam yemeği",
  scene:"Bir arkadaşınla Amerikan restoranındasın. Garson masanıza geliyor.",
  lines:[
- ["n","Server","Hi guys, how's it going tonight? Can I start you off with something to drink?","Merhaba, bu akşam nasılsınız? İçecek bir şeyle başlayalım mı?","'you guys' kadın erkek herkese denir. 'How's it going?' = nasıl gidiyor/nasılsınız."],
- ["y",[["Good, thanks. Could I just get a sparkling water for now?","İyiyiz, teşekkürler. Şimdilik sadece maden suyu alabilir miyim?"],["Doing well, thanks! Can we see the drinks menu?","İyiyiz, teşekkürler! İçecek menüsünü görebilir miyiz?"]],"'How's it going?' sorusuna 'Good, thanks' yeterli. Uzun cevap beklenmez."],
+ ["n","Server","Hi guys, how's it going tonight? Can I start you off with something to drink?","Merhaba, bu akşam nasılsınız? İçecek bir şeyle başlayalım mı?","'you guys' kadın erkek herkese denir."],
+ ["y",[["Good, thanks. Could I just get a sparkling water for now?","İyiyiz, teşekkürler. Şimdilik sadece maden suyu alabilir miyim?"],["Doing well, thanks! Can we see the drinks menu?","İyiyiz, teşekkürler! İçecek menüsünü görebilir miyiz?"],["Just water for the table, please.","Masaya sadece su lütfen."],["Could I get a Diet Coke?","Bir Diet Coke alabilir miyim?"]],"'How's it going?' sorusuna 'Good, thanks' yeterli."],
  ["n","Server","You got it. Are you ready to order, or do you need a few more minutes?","Tabii. Sipariş vermeye hazır mısınız, yoksa birkaç dakika daha mı lazım?","'You got it' = tamamdır/hemen."],
- ["y",[["I think we're ready.","Sanırım hazırız."],["Could we have a couple more minutes?","Birkaç dakika daha alabilir miyiz?"]]],
+ ["y",[["I think we're ready.","Sanırım hazırız."],["Could we have a couple more minutes?","Birkaç dakika daha alabilir miyiz?"],["What do you recommend?","Ne önerirsiniz?"],["What's good here?","Burada ne güzel?"]]],
  ["n","Server","Alright, what are we having tonight?","Peki, bu akşam ne alıyoruz?"],
- ["y",[["I'll have the salmon, please.","Ben somon alayım lütfen."],["Could I get the steak, medium rare?","Bifteği orta az pişmiş alabilir miyim?"]],"'I'll have the...' sipariş için en doğal kalıp. 'the' kullan: menüdeki o yemek."],
+ ["y",[["I'll have the salmon, please.","Ben somon alayım lütfen."],["Could I get the steak, medium rare?","Bifteği orta az pişmiş alabilir miyim?"],["I'll go with the chicken, but no onions, please.","Tavuğu alayım ama soğansız olsun lütfen."],["Can we share a couple of appetizers first?","Önce birkaç başlangıç paylaşabilir miyiz?"]],"Et pişme dereceleri: rare (az), medium rare (orta az), medium (orta), medium well (orta iyi), well done (iyi pişmiş)."],
  ["n","Server","Great choice. That comes with a side. Fries, salad, or mashed potatoes?","Harika seçim. Yanında garnitür geliyor. Patates kızartması, salata ya da patates püresi?"],
- ["y",[["Salad, please, with the dressing on the side.","Salata lütfen, sosu ayrı olsun."],["Fries, please.","Patates kızartması lütfen."]],"'on the side' = ayrı kapta. Çok kullanışlı!"],
+ ["y",[["Salad, please, with the dressing on the side.","Salata lütfen, sosu ayrı olsun."],["Fries, please.","Patates kızartması lütfen."],["Could I swap that for veggies?","Onu sebzeyle değiştirebilir miyim?"]],"'on the side' = ayrı kapta. 'swap' = değiştirmek."],
  ["n","Server","How is everything tasting?","Her şeyin tadı nasıl?"],
- ["y",[["It's great, thanks.","Harika, teşekkürler."],["Everything's delicious.","Her şey çok lezzetli."]]],
+ ["y",[["It's great, thanks.","Harika, teşekkürler."],["Everything's delicious.","Her şey çok lezzetli."],["Really good. Could we get some more bread?","Çok iyi. Biraz daha ekmek alabilir miyiz?"]]],
  ["n","Server","Can I get you guys anything else? Any dessert?","Başka bir şey getireyim mi? Tatlı?"],
- ["y",[["I'm good, thanks. Could we get the check, please?","Ben iyiyim, teşekkürler. Hesabı alabilir miyiz lütfen?"],["We're all set. Can we split the check?","Biz tamamız. Hesabı bölebilir miyiz?"]],"'I'm good' = istemem, teşekkürler. Hesap US'de 'check', UK'de 'bill'. ABD'de %18-20 bahşiş normaldir."],
+ ["y",[["I'm good, thanks. Could we get the check, please?","Ben iyiyim, teşekkürler. Hesabı alabilir miyiz lütfen?"],["We're all set. Can we split the check?","Biz tamamız. Hesabı bölebilir miyiz?"],["Could I get a box for this?","Bunun için bir kutu alabilir miyim?"]],"'I'm good' = istemem. Hesap US'de 'check', UK'de 'bill'. ABD'de %18-20 bahşiş normal. 'a box' = kalan yemeği paketlemek."],
  ["n","Server","Sure, no rush. I'll bring that right over.","Tabii, acelesi yok. Hemen getiriyorum."]
-]},
-{id:"pub",cat:"Yeme-İçme",icon:"🍺",acc:"UK",title:"İngiliz pub'ı",
- scene:"Londra'da bir pub'dasın. İngiltere'de masaya servis yoktur, bara gidip sipariş verirsin.",
+ ],
+ bank:[
+ ["Sipariş",[
+  ["Is this dish spicy?","Bu yemek acılı mı?"],
+  ["Does this have any pork in it?","İçinde domuz eti var mı?","Çok önemli bir soru. 'bacon', 'ham', 'pepperoni' de domuzdur."],
+  ["Could I get that without cheese?","Onu peynirsiz alabilir miyim?"],
+  ["Can I substitute the fries for a salad?","Patates kızartması yerine salata alabilir miyim?"],
+  ["We'll take the same.","Biz de aynısından alalım."],
+  ["Could we get some more napkins?","Biraz daha peçete alabilir miyiz?"]]],
+ ["Sorun ve hesap",[
+  ["Sorry, I ordered this medium, but it's well done.","Pardon, bunu orta istemiştim ama iyi pişmiş."],
+  ["Excuse me, I think we've been forgotten.","Pardon, sanırım bizi unuttunuz.","Kibar ama net bir şikâyet."],
+  ["This isn't what I ordered.","Bu benim sipariş ettiğim şey değil."],
+  ["Could we get separate checks?","Ayrı hesap alabilir miyiz?"],
+  ["Is the tip included?","Bahşiş dahil mi?"],
+  ["This one's on me.","Bu benden."]]]
+ ]},
+{id:"reservation",cat:"Yeme-İçme",icon:"📅",acc:"UK",title:"Telefonla masa ayırtma",
+ scene:"Londra'da bir restoranı arayıp cumartesi akşamı için dört kişilik masa ayırtıyorsun.",
  lines:[
- ["n","Bartender","Alright? What can I get you?","Selam, ne alırsın?","'Alright?' İngiltere'de 'merhaba/naber' demek. 'İyi misin?' diye sormuyor! Cevap: 'Yeah, good thanks.'"],
- ["y",[["Yeah, good thanks. Can I get a pint of lager, please?","İyiyim, sağ ol. Bir pint bira alabilir miyim lütfen?"],["Alright? Could I have a pint of whatever's on tap?","Selam. Fıçıda ne varsa ondan bir pint alabilir miyim?"]]],
- ["n","Bartender","Sure. Any particular one?","Tabii. Özellikle bir tane var mı?"],
- ["y",[["Whatever you'd recommend.","Siz ne önerirseniz."],["What have you got?","Neler var?"]],"'What have you got?' (UK) = 'What do you have?' (US)."],
- ["n","Bartender","Try the Hells, it's lovely. Anything else?","Hells'i dene, çok güzel. Başka bir şey?","İngilizler 'lovely'yi her şey için kullanır: güzel, hoş, harika."],
- ["y",[["And a packet of crisps, please. Salt and vinegar.","Bir de bir paket cips lütfen. Tuzlu sirkeli."],["That's all, thanks.","Bu kadar, teşekkürler."]],"UK 'crisps' = cips. UK 'chips' = patates kızartması!"],
- ["n","Bartender","That's eleven fifty, mate.","On bir elli, dostum.","'mate' = dostum/kardeşim. Çok yaygın, samimi."],
- ["y",[["Can I pay by card?","Kartla ödeyebilir miyim?"],["Is contactless okay?","Temassız olur mu?"]]],
- ["n","Bartender","Yeah, just tap there.","Evet, şuraya okut."],
- ["y",[["Cheers, mate.","Sağ ol, dostum."],["Cheers!","Sağ ol!"]],"'Cheers' = teşekkürler (UK). Barda bunu söylemek çok doğal."]
-]},
+ ["n","Host","Hello, The Ivy Kitchen, how can I help?","Merhaba, The Ivy Kitchen, nasıl yardımcı olabilirim?"],
+ ["y",[["Hi, I'd like to book a table for four on Saturday, please.","Merhaba, cumartesi için dört kişilik masa ayırtmak istiyorum lütfen."],["Hi there, do you have a table for four this Saturday evening?","Merhaba, bu cumartesi akşamı dört kişilik masanız var mı?"],["Hi, is it possible to make a reservation for tonight?","Merhaba, bu akşam için rezervasyon yapmak mümkün mü?"]],"UK 'book a table', US 'make a reservation'. İkisi de anlaşılır."],
+ ["n","Host","What time were you thinking?","Saat kaçı düşünüyordunuz?"],
+ ["y",[["Around eight, if possible.","Mümkünse sekiz civarı."],["Half seven would be ideal.","Yedi buçuk ideal olur."],["What times do you have available?","Hangi saatler müsait?"]],"'Half seven' = 7:30 (UK)."],
+ ["n","Host","I'm afraid eight is fully booked. I can do seven or quarter to nine.","Maalesef sekiz tamamen dolu. Yedi ya da dokuza çeyrek var verebilirim.","'quarter to nine' = 8:45. 'quarter past' = çeyrek geçe."],
+ ["y",[["Seven works for us.","Yedi bize uyar."],["Quarter to nine is fine.","Dokuza çeyrek var olur."],["Could you put us on the waiting list for eight?","Bizi saat sekiz için bekleme listesine yazabilir misiniz?"]]],
+ ["n","Host","Lovely. Can I take a name and number?","Çok güzel. Bir isim ve numara alabilir miyim?"],
+ ["y",[["It's Demir. D-E-M-I-R. And my number's oh-seven-seven, double four, five, six, eight.","Demir. D-E-M-I-R. Numaram 077 44 568."],["Sure, it's under Altug Demir.","Tabii, Altuğ Demir adına."]],"0 = 'oh', 44 = 'double four'."],
+ ["n","Host","Perfect. Any dietary requirements we should know about?","Mükemmel. Bilmemiz gereken özel beslenme ihtiyacı var mı?"],
+ ["y",[["One of us is vegetarian.","Birimiz vejetaryen."],["No, we're all good. Thanks.","Hayır, sorun yok. Teşekkürler."],["Could we have a table by the window?","Cam kenarında bir masa alabilir miyiz?"],["It's my wife's birthday. Could you do something special?","Eşimin doğum günü. Özel bir şey yapabilir misiniz?"]]],
+ ["n","Host","Of course. That's all booked. See you on Saturday!","Tabii. Rezervasyonunuz tamam. Cumartesi görüşmek üzere!"]
+ ]},
+/* ====================== İŞ ====================== */
+{id:"first-day",cat:"İş",icon:"👋",acc:"US",title:"İşte ilk gün: Kendini tanıtma",
+ scene:"Amerikan şirketinde ilk günün. Yöneticin seni ekibe tanıtıyor ve senden kendinden bahsetmeni istiyor.",
+ lines:[
+ ["n","Manager","Everyone, this is Altug. He's joining us as our new sales manager. Altug, do you want to say a few words?","Arkadaşlar, bu Altuğ. Yeni satış müdürümüz olarak aramıza katılıyor. Altuğ, birkaç şey söylemek ister misin?"],
+ ["y",[["Sure. Hi everyone, I'm really excited to be here.","Tabii. Herkese merhaba, burada olduğum için çok heyecanlıyım."],["Thanks. Hi all, great to finally meet you in person.","Teşekkürler. Herkese merhaba, sonunda sizinle yüz yüze tanışmak harika."],["Hey everyone. I'll keep it short, I promise.","Herkese selam. Kısa tutacağım, söz."]],"'in person' = yüz yüze."],
+ ["n","Manager","Tell us a bit about your background.","Bize geçmişinden biraz bahset."],
+ ["y",[["I've been in sales for about ten years, mostly in logistics.","Yaklaşık on yıldır satıştayım, çoğunlukla lojistikte."],["I'm originally from Istanbul. Before this, I led a sales team of twelve people.","Aslen İstanbul'danım. Bundan önce on iki kişilik bir satış ekibini yönettim."],["I spent the last five years building partnerships in Europe and the Middle East.","Son beş yılı Avrupa ve Orta Doğu'da ortaklıklar kurarak geçirdim."]],"'I've been in sales for...' = …dır satıştayım. 'background' = geçmiş/deneyim."],
+ ["n","Manager","Awesome. And what do you like to do outside of work?","Süper. Peki iş dışında ne yapmayı seversin?"],
+ ["y",[["I'm really into football. Soccer, I mean.","Futbola çok meraklıyım. Yani soccer."],["I love cooking and trying new restaurants.","Yemek yapmayı ve yeni restoranlar denemeyi seviyorum."],["I've got two kids, so not much free time! But I like hiking on the weekends.","İki çocuğum var, o yüzden pek boş vaktim yok! Ama hafta sonları doğa yürüyüşünü severim."]],"ABD'de 'football' = Amerikan futbolu. Bizim futbol 'soccer'."],
+ ["n","Manager","Love it. Okay, Jenna will show you around and get you set up.","Bayıldım. Tamam, Jenna sana etrafı gösterecek ve her şeyini ayarlayacak.","'show someone around' = etrafı gezdirmek. 'get you set up' = hazırlamak, kurmak."],
+ ["y",[["Thanks. Looking forward to working with you all.","Teşekkürler. Hepinizle çalışmayı dört gözle bekliyorum."],["Great. Please bear with me while I learn everyone's names!","Harika. Herkesin ismini öğrenirken bana sabredin lütfen!"]],"'bear with me' = bana sabredin."]
+ ],
+ bank:[
+ ["Kendini tanıtma",[
+  ["I'm in charge of the European accounts.","Avrupa müşterilerinden sorumluyum."],
+  ["I report to Lisa.","Lisa'ya bağlı çalışıyorum."],
+  ["I'll be working closely with the marketing team.","Pazarlama ekibiyle yakın çalışacağım."],
+  ["Feel free to reach out if you need anything.","Bir şeye ihtiyacınız olursa çekinmeden yazın."],
+  ["Sorry, I'm terrible with names. What was yours again?","Kusura bakma, isimlerde çok kötüyüm. Seninki neydi?","Çok doğal ve samimi. Herkes anlayış gösterir."],
+  ["Who should I talk to about getting access to the system?","Sisteme erişim almak için kiminle konuşmalıyım?"]]]
+ ]},
 {id:"team-lunch",cat:"İş",icon:"🥗",acc:"US",title:"Şirkette öğle yemeği",
  scene:"Yeni işinde ikinci haftan. Şirket yemekhanesinde oturuyorsun, iş arkadaşın Sarah yanına geliyor.",
  lines:[
  ["n","Sarah","Hey! Mind if I join you?","Selam! Sana katılsam sorun olur mu?"],
- ["y",[["Not at all, grab a seat.","Hiç olmaz, otur."],["Of course, go for it.","Tabii ki, buyur."]],"'Mind if I...?' sorusuna 'Not at all' = hiç sorun değil."],
- ["n","Sarah","So how are you settling in? It's been, what, two weeks?","Eee, alışabildin mi? Ne oldu, iki hafta mı?","'settle in' = yeni bir yere alışmak, yerleşmek."],
- ["y",[["Yeah, about two weeks. Everyone's been really welcoming.","Evet, yaklaşık iki hafta. Herkes çok sıcak karşıladı."],["Pretty good, honestly. Still learning where everything is.","Açıkçası gayet iyi. Hâlâ her şeyin nerede olduğunu öğreniyorum."]]],
+ ["y",[["Not at all, grab a seat.","Hiç olmaz, otur."],["Of course, go for it.","Tabii ki, buyur."],["Please do. I was hoping someone would rescue me from eating alone.","Lütfen. Biri beni yalnız yemekten kurtarsın diye umuyordum."]],"'Mind if I...?' sorusuna 'Not at all' = hiç sorun değil."],
+ ["n","Sarah","So how are you settling in? It's been, what, two weeks?","Eee, alışabildin mi? Ne oldu, iki hafta mı?","'settle in' = yeni bir yere alışmak."],
+ ["y",[["Yeah, about two weeks. Everyone's been really welcoming.","Evet, yaklaşık iki hafta. Herkes çok sıcak karşıladı."],["Pretty good, honestly. Still learning where everything is.","Açıkçası gayet iyi. Hâlâ her şeyin nerede olduğunu öğreniyorum."],["It's been a bit of a whirlwind, but I'm enjoying it.","Biraz koşturmacalı geçti ama keyif alıyorum."]],"'a whirlwind' = koşturmaca, hızlı geçen dönem."],
  ["n","Sarah","Glad to hear it. What do you think of the food here?","Sevindim. Buranın yemekleri hakkında ne düşünüyorsun?"],
- ["y",[["Honestly, it's better than I expected.","Açıkçası beklediğimden iyi."],["It's not bad. The pasta's pretty good.","Fena değil. Makarna gayet iyi."]],"'pretty good' = gayet iyi. 'pretty' burada 'oldukça' demek."],
- ["n","Sarah","Ha, wait till Friday. It's taco day. It's kind of a big deal around here.","Ha, cumaya kadar bekle. Taco günü. Burada oldukça önemli bir olay.","'a big deal' = önemli bir olay/mesele."],
+ ["y",[["Honestly, it's better than I expected.","Açıkçası beklediğimden iyi."],["It's not bad. The pasta's pretty good.","Fena değil. Makarna gayet iyi."],["I miss Turkish food, to be honest.","Açıkçası Türk yemeklerini özlüyorum."]],"'pretty good' = gayet iyi."],
+ ["n","Sarah","Ha, wait till Friday. It's taco day. It's kind of a big deal around here.","Ha, cumaya kadar bekle. Taco günü. Burada oldukça önemli bir olay.","'a big deal' = önemli bir olay."],
  ["y",[["Good to know. I'll make sure I don't miss it.","Bunu bilmek iyi oldu. Kaçırmamaya dikkat ederim."],["Nice, I'm looking forward to it.","Güzel, sabırsızlanıyorum."]]],
  ["n","Sarah","So what were you doing before you joined us?","Peki bize katılmadan önce ne yapıyordun?"],
- ["y",[["I was in sales at a logistics company back in Istanbul.","İstanbul'da bir lojistik şirketinde satıştaydım."],["I was a project manager at a startup back home.","Memlekette bir girişimde proje yöneticisiydim."]],"'back in...' / 'back home' = memlekette, geldiğim yerde."],
+ ["y",[["I was in sales at a logistics company back in Istanbul.","İstanbul'da bir lojistik şirketinde satıştaydım."],["I was a project manager at a startup back home.","Memlekette bir girişimde proje yöneticisiydim."]],"'back in...' / 'back home' = memlekette."],
  ["n","Sarah","Oh nice, I've always wanted to go to Istanbul.","Aa güzel, hep İstanbul'a gitmek istemişimdir."],
- ["y",[["You should totally go. Let me know and I'll give you some tips.","Kesinlikle gitmelisin. Haber ver, sana tavsiyeler veririm."],["You'd love it. The food alone is worth the trip.","Bayılırsın. Sadece yemekleri için bile gitmeye değer."]],"'totally' = kesinlikle (çok Amerikan, samimi)."],
+ ["y",[["You should totally go. Let me know and I'll give you some tips.","Kesinlikle gitmelisin. Haber ver, sana tavsiyeler veririm."],["You'd love it. The food alone is worth the trip.","Bayılırsın. Sadece yemekleri için bile gitmeye değer."]],"'totally' = kesinlikle (samimi)."],
  ["n","Sarah","Deal! Anyway, I've got a call at one, so I'd better head back.","Anlaştık! Neyse, saat birde bir görüşmem var, dönsem iyi olacak.","'I'd better' = …sem iyi olur. 'head back' = geri dönmek."],
- ["y",[["No worries. Catch you later!","Sorun değil. Sonra görüşürüz!"],["Sure, see you around.","Tabii, görüşürüz."]],"'No worries' = sorun değil/dert etme."]
-]},
+ ["y",[["No worries. Catch you later!","Sorun değil. Sonra görüşürüz!"],["Sure, see you around.","Tabii, görüşürüz."],["Good luck with your call!","Görüşmende başarılar!"]],"'No worries' = sorun değil."]
+ ]},
 {id:"client-lunch",cat:"İş",icon:"🤝",acc:"US",title:"Müşteriyle iş yemeği",
  scene:"Önemli bir müşterin Mark'la öğle yemeğindesin. Amacın sözleşmeyi bir yıl uzatmak.",
  lines:[
- ["n","Mark","Thanks for setting this up. This place is great.","Bunu ayarladığın için teşekkürler. Burası harika.","'set up' = ayarlamak, organize etmek."],
- ["y",[["My pleasure. I've heard great things about it.","Benim için zevk. Burası hakkında çok iyi şeyler duymuştum."],["Of course. Thanks for making the time.","Ne demek. Zaman ayırdığın için teşekkürler."]],"'Thanks for making the time' iş dünyasında çok profesyonel ve sıcak."],
- ["n","Mark","The steak's supposed to be excellent, if you're into that.","Bifteği mükemmelmiş diyorlar, eğer seversen.","'be into something' = bir şeyi sevmek, ilgilenmek."],
- ["y",[["Sounds good. I think I'll go with that.","Kulağa iyi geliyor. Sanırım onu alacağım."],["I'm more of a fish person, but it sounds great.","Ben daha çok balık severim ama kulağa harika geliyor."]],"'I'll go with...' = …'i seçeyim. 'I'm more of a ... person' = daha çok … severim."],
+ ["n","Mark","Thanks for setting this up. This place is great.","Bunu ayarladığın için teşekkürler. Burası harika.","'set up' = ayarlamak."],
+ ["y",[["My pleasure. I've heard great things about it.","Benim için zevk. Burası hakkında çok iyi şeyler duymuştum."],["Of course. Thanks for making the time.","Ne demek. Zaman ayırdığın için teşekkürler."],["Glad you like it. It's one of my favorite spots.","Beğenmene sevindim. En sevdiğim yerlerden biri."]],"'Thanks for making the time' iş dünyasında çok profesyonel ve sıcak."],
+ ["n","Mark","The steak's supposed to be excellent, if you're into that.","Bifteği mükemmelmiş diyorlar, eğer seversen.","'be into something' = sevmek, ilgilenmek."],
+ ["y",[["Sounds good. I think I'll go with that.","Kulağa iyi geliyor. Sanırım onu alacağım."],["I'm more of a fish person, but it sounds great.","Ben daha çok balık severim ama kulağa harika geliyor."]],"'I'll go with...' = …'i seçeyim."],
  ["n","Mark","So, how are things on your end?","Eee, senin tarafta işler nasıl?","'on your end' = senin tarafında."],
- ["y",[["Pretty good, actually. We've had a strong quarter.","Aslında gayet iyi. Güçlü bir çeyrek geçirdik."],["Busy, but in a good way.","Yoğun, ama iyi anlamda."]]],
+ ["y",[["Pretty good, actually. We've had a strong quarter.","Aslında gayet iyi. Güçlü bir çeyrek geçirdik."],["Busy, but in a good way.","Yoğun, ama iyi anlamda."],["Can't complain. We just opened a new office in Chicago.","Şikâyet edemem. Chicago'da yeni bir ofis açtık."]],"'Can't complain' = şikâyet edemem, iyiyim."],
  ["n","Mark","Glad to hear it. So, what did you want to talk about?","Sevindim. Peki, ne hakkında konuşmak istiyordun?"],
- ["y",[["I wanted to touch base about the contract. We'd love to extend it for another year.","Sözleşme konusunda bir görüşmek istedim. Bir yıl daha uzatmayı çok isteriz."],["Well, our contract is up in March, and we'd like to renew it.","Sözleşmemiz Mart'ta bitiyor, yenilemek istiyoruz."]],"'touch base' = kısaca görüşmek, iletişime geçmek. 'is up' = (süresi) dolmak."],
- ["n","Mark","I'm open to it. Send me the details and I'll run it by my team.","Buna açığım. Detayları gönder, ekibime bir danışayım.","'run it by someone' = birine danışmak, fikrini almak."],
+ ["y",[["I wanted to touch base about the contract. We'd love to extend it for another year.","Sözleşme konusunda bir görüşmek istedim. Bir yıl daha uzatmayı çok isteriz."],["Well, our contract is up in March, and we'd like to renew it.","Sözleşmemiz Mart'ta bitiyor, yenilemek istiyoruz."],["I wanted to run an idea by you about expanding our partnership.","Ortaklığımızı genişletmekle ilgili bir fikri sana danışmak istedim."]],"'touch base' = kısaca görüşmek. 'is up' = (süresi) dolmak."],
+ ["n","Mark","I'm open to it. But we'd need better pricing this time.","Buna açığım. Ama bu sefer daha iyi bir fiyat lazım."],
+ ["y",[["I hear you. I think we can find some middle ground.","Anlıyorum. Sanırım ortak bir nokta bulabiliriz."],["What kind of numbers did you have in mind?","Aklında nasıl rakamlar vardı?"],["If you commit to two years, we could do ten percent off.","İki yıla taahhüt verirsen yüzde on indirim yapabiliriz."]],"'I hear you' = seni anlıyorum. 'middle ground' = orta yol."],
+ ["n","Mark","That sounds reasonable. Send me the details and I'll run it by my team.","Makul görünüyor. Detayları gönder, ekibime bir danışayım.","'run it by someone' = birine danışmak."],
  ["y",[["Great. I'll send it over by the end of the week.","Harika. Hafta sonuna kadar gönderirim."],["Perfect. I'll get it to you by Friday.","Mükemmel. Cumaya kadar sana ulaştırırım."]]],
- ["n","Mark","Sounds like a plan. Should we get the check?","Plan gibi. Hesabı isteyelim mi?","'Sounds like a plan' = anlaştık/olur."],
- ["y",[["Let me get this one.","Bunu ben alayım."],["This one's on me.","Bu benden."]],"Hesabı ödemeyi teklif etmenin en doğal iki yolu."]
-]},
+ ["n","Mark","Sounds like a plan. Should we get the check?","Plan gibi. Hesabı isteyelim mi?","'Sounds like a plan' = anlaştık."],
+ ["y",[["Let me get this one.","Bunu ben alayım."],["This one's on me.","Bu benden."],["Please, it's on us.","Lütfen, bizden."]],"Hesabı ödemeyi teklif etmenin en doğal yolları."]
+ ],
+ bank:[
+ ["İş yemeği ve pazarlık",[
+  ["Let's get down to business.","İşe gelelim."],
+  ["That's a bit higher than we budgeted for.","Bütçelediğimizden biraz yüksek."],
+  ["Is there any flexibility on the price?","Fiyatta esneklik var mı?"],
+  ["Let me check with my team and get back to you.","Ekibimle konuşup sana dönerim.","'get back to you' = sana dönüş yapmak. İş hayatında en çok kullanılan kalıplardan."],
+  ["I think we're on the same page.","Sanırım aynı fikirdeyiz."],
+  ["Let's keep in touch.","İletişimde kalalım."]]]
+ ]},
 {id:"meeting",cat:"İş",icon:"📊",acc:"US",title:"Ekip toplantısı",
  scene:"Haftalık ekip toplantısındasın (Zoom). Yöneticin Lisa senden proje güncellemesi istiyor.",
  lines:[
- ["n","Lisa","Okay, let's get started. Thanks for jumping on, everyone. Can you give us a quick update on your project?","Tamam, başlayalım. Katıldığınız için teşekkürler. Projen hakkında kısa bir güncelleme verebilir misin?","'jump on (a call)' = toplantıya/görüşmeye katılmak."],
- ["y",[["Sure. So, we're on track for the launch next month.","Tabii. Gelecek ayki lansman için yolundayız."],["Sure. Quick update: we're about eighty percent done.","Tabii. Kısa bir güncelleme: yaklaşık yüzde seksen bitti."]],"'on track' = planlandığı gibi gidiyor. Cümleye 'So,' ile başlamak çok doğal."],
- ["n","Lisa","Great. Any blockers?","Harika. Engel var mı?","'blocker' = işi durduran engel. Ofislerde çok yaygın."],
- ["y",[["Just one. We're still waiting on sign-off from legal.","Sadece bir tane. Hâlâ hukuk biriminin onayını bekliyoruz."],["Not really, everything's moving along.","Pek yok, her şey ilerliyor."]],"'sign-off' = resmi onay. 'waiting on' = beklemek (US)."],
+ ["n","Lisa","Okay, let's get started. Thanks for jumping on, everyone. Can you give us a quick update on your project?","Tamam, başlayalım. Katıldığınız için teşekkürler. Projen hakkında kısa bir güncelleme verebilir misin?","'jump on (a call)' = görüşmeye katılmak."],
+ ["y",[["Sure. So, we're on track for the launch next month.","Tabii. Gelecek ayki lansman için yolundayız."],["Sure. Quick update: we're about eighty percent done.","Tabii. Kısa bir güncelleme: yaklaşık yüzde seksen bitti."],["Honestly, we're a little behind schedule, but we're catching up.","Açıkçası programın biraz gerisindeyiz ama açığı kapatıyoruz."]],"'on track' = planlandığı gibi. 'behind schedule' = programın gerisinde."],
+ ["n","Lisa","Great. Any blockers?","Harika. Engel var mı?","'blocker' = işi durduran engel."],
+ ["y",[["Just one. We're still waiting on sign-off from legal.","Sadece bir tane. Hâlâ hukuk biriminin onayını bekliyoruz."],["Not really, everything's moving along.","Pek yok, her şey ilerliyor."],["We could use another developer, to be honest.","Açıkçası bir yazılımcı daha işimize yarardı."]],"'sign-off' = resmi onay. 'could use' = işine yaramak."],
  ["n","Lisa","Okay, I'll follow up with them. Can you have the numbers ready by Thursday?","Tamam, onlarla ben takip ederim. Rakamları perşembeye hazır edebilir misin?"],
- ["y",[["Thursday might be tight. Could we push it to Friday?","Perşembe biraz sıkışık olabilir. Cumaya erteleyebilir miyiz?"],["Yeah, that works.","Evet, uyar."]],"'tight' = (zaman) sıkışık. 'push it to' = …'e ertelemek."],
+ ["y",[["Thursday might be tight. Could we push it to Friday?","Perşembe biraz sıkışık olabilir. Cumaya erteleyebilir miyiz?"],["Yeah, that works.","Evet, uyar."],["I'll do my best, but no promises.","Elimden geleni yaparım ama söz veremem."]],"'tight' = (zaman) sıkışık. 'push it to' = …'e ertelemek."],
  ["n","Lisa","Friday works. Just make sure it's before noon.","Cuma olur. Sadece öğleden önce olsun."],
  ["y",[["Will do.","Tamamdır."],["Got it. I'll have it to you by noon.","Anladım. Öğlene kadar sende olur."]]],
  ["n","Lisa","Does anyone have anything else?","Başka söyleyecek olan var mı?"],
- ["y",[["Just a quick one. Can we circle back to the budget next week?","Kısa bir şey. Bütçe konusuna haftaya tekrar dönebilir miyiz?"],["Sorry, could you repeat the deadline? I didn't quite catch it.","Pardon, son tarihi tekrarlayabilir misin? Tam anlayamadım."]],"'circle back' = bir konuya sonra tekrar dönmek. 'I didn't catch that' = duyamadım/anlayamadım."],
- ["n","Lisa","Good call. Let's put it on the agenda. Thanks, everyone.","İyi fikir. Gündeme ekleyelim. Herkese teşekkürler.","'Good call' = iyi karar/iyi fikir."]
-]},
-{id:"phone-call",cat:"İş",icon:"📞",acc:"UK",title:"Telefonla randevu ayarlama",
+ ["y",[["Just a quick one. Can we circle back to the budget next week?","Kısa bir şey. Bütçe konusuna haftaya tekrar dönebilir miyiz?"],["Sorry, could you repeat the deadline? I didn't quite catch it.","Pardon, son tarihi tekrarlayabilir misin? Tam anlayamadım."],["I see your point, but I'm not sure I agree.","Ne demek istediğini anlıyorum ama katıldığımdan emin değilim."],["Nothing from me.","Benden bir şey yok."]],"'circle back' = sonra tekrar dönmek. 'I didn't catch that' = anlayamadım. Kibarca itiraz: 'I see your point, but...'"],
+ ["n","Lisa","Good call. Let's put it on the agenda. Thanks, everyone.","İyi fikir. Gündeme ekleyelim. Herkese teşekkürler.","'Good call' = iyi fikir."]
+ ],
+ bank:[
+ ["Toplantı dili",[
+  ["Sorry, you're on mute.","Pardon, sesin kapalı.","Online toplantının en ünlü cümlesi!"],
+  ["Can everyone see my screen?","Herkes ekranımı görebiliyor mu?"],
+  ["You broke up a little there. Could you say that again?","Sesin biraz kesildi. Tekrar söyler misin?"],
+  ["Can I just jump in here?","Burada araya girebilir miyim?"],
+  ["Sorry, go ahead.","Pardon, sen devam et.","İki kişi aynı anda konuşunca söylenir."],
+  ["Let's take this offline.","Bunu toplantı dışında konuşalım."],
+  ["To be honest, I have some concerns about the timeline.","Açıkçası zaman çizelgesiyle ilgili bazı endişelerim var."],
+  ["That makes sense.","Mantıklı."],
+  ["I'll follow up with an email.","Bir e-postayla takip ederim."],
+  ["Let's wrap it up.","Toparlayalım/bitirelim."]]]
+ ]},
+{id:"phone-call",cat:"İş",icon:"📞",acc:"UK",title:"Telefonla toplantı ayarlama",
  scene:"Londra'daki bir şirketi arıyorsun. Satış müdürü James Wilson'la toplantı ayarlamak istiyorsun.",
  lines:[
  ["n","Receptionist","Good morning, Harper and Co, Emma speaking.","Günaydın, Harper and Co, ben Emma."],
- ["y",[["Hi, could I speak to James Wilson, please?","Merhaba, James Wilson'la görüşebilir miyim lütfen?"],["Hi there, I'm trying to reach James Wilson.","Merhaba, James Wilson'a ulaşmaya çalışıyorum."]]],
+ ["y",[["Hi, could I speak to James Wilson, please?","Merhaba, James Wilson'la görüşebilir miyim lütfen?"],["Hi there, I'm trying to reach James Wilson.","Merhaba, James Wilson'a ulaşmaya çalışıyorum."],["Hello, could you put me through to the sales department?","Merhaba, beni satış departmanına bağlayabilir misiniz?"]],"'put me through' = telefonu bağlamak."],
  ["n","Receptionist","May I ask who's calling?","Kim arıyor diyeyim?"],
  ["y",[["It's Altug Demir from Nova Logistics.","Nova Logistics'ten Altuğ Demir."],["Yes, this is Altug from Nova Logistics.","Evet, ben Nova Logistics'ten Altuğ."]],"Telefonda 'I am Altug' denmez! 'It's Altug' ya da 'This is Altug' denir."],
- ["n","Receptionist","I'm afraid he's in a meeting at the moment. Can I take a message?","Maalesef şu an toplantıda. Mesaj bırakmak ister misiniz?","'I'm afraid...' = maalesef (kibar İngiliz kalıbı)."],
- ["y",[["Yes, please. Could you ask him to give me a ring back?","Evet lütfen. Beni geri aramasını söyleyebilir misiniz?"],["Actually, I'd like to set up a meeting with him next week.","Aslında, onunla gelecek hafta bir toplantı ayarlamak istiyorum."]],"'give someone a ring' = birini telefonla aramak (UK)."],
+ ["n","Receptionist","I'm afraid he's in a meeting at the moment. Can I take a message?","Maalesef şu an toplantıda. Mesaj bırakmak ister misiniz?","'I'm afraid...' = maalesef."],
+ ["y",[["Yes, please. Could you ask him to give me a ring back?","Evet lütfen. Beni geri aramasını söyleyebilir misiniz?"],["Actually, I'd like to set up a meeting with him next week.","Aslında onunla gelecek hafta bir toplantı ayarlamak istiyorum."],["No worries, I'll try again later.","Sorun değil, sonra tekrar denerim."]],"'give someone a ring' = telefonla aramak (UK)."],
  ["n","Receptionist","Of course. I can see he's free on Tuesday at ten or Wednesday afternoon.","Tabii. Salı saat onda ya da çarşamba öğleden sonra müsait görünüyor."],
- ["y",[["Tuesday at ten works for me.","Salı saat on bana uyar."],["Wednesday afternoon would be better, if that's alright.","Sorun olmazsa çarşamba öğleden sonra daha iyi olur."]],"'works for me' = bana uyar. Randevularda en çok kullanılan kalıp."],
+ ["y",[["Tuesday at ten works for me.","Salı saat on bana uyar."],["Wednesday afternoon would be better, if that's alright.","Sorun olmazsa çarşamba öğleden sonra daha iyi olur."],["Could we do it over video instead?","Onun yerine görüntülü yapabilir miyiz?"]],"'works for me' = bana uyar."],
  ["n","Receptionist","Lovely, I've put you in. Could I take a contact number?","Çok güzel, sizi yazdım. Bir iletişim numarası alabilir miyim?"],
- ["y",[["Sure, it's oh-seven-seven, double four, five, six, eight.","Tabii, 077 44 568."],["Of course. I'll email it over as well, just in case.","Tabii. Her ihtimale karşı e-postayla da göndereceğim."]],"Numaralarda 0 = 'oh', 44 = 'double four' diye okunur."],
+ ["y",[["Sure, it's oh-seven-seven, double four, five, six, eight.","Tabii, 077 44 568."],["Of course. I'll email it over as well, just in case.","Tabii. Her ihtimale karşı e-postayla da göndereceğim."]],"0 = 'oh', 44 = 'double four'."],
  ["n","Receptionist","Perfect. Thanks for calling. Have a lovely day.","Mükemmel. Aradığınız için teşekkürler. İyi günler."]
-]},
+ ],
+ bank:[
+ ["Telefon dili",[
+  ["Sorry, the line's really bad. Can I call you back?","Pardon, hat çok kötü. Seni geri arayabilir miyim?"],
+  ["Could you speak up a little?","Biraz daha yüksek sesle konuşabilir misiniz?"],
+  ["Sorry, could you spell that for me?","Pardon, onu benim için heceleyebilir misiniz?"],
+  ["I'm just calling to follow up on my email.","E-postamın takibi için arıyorum."],
+  ["Could you hold on a second?","Bir saniye bekler misiniz?"],
+  ["I think I've got the wrong number.","Sanırım yanlış numarayı aradım."]]]
+ ]},
+{id:"interview",cat:"İş",icon:"💼",acc:"US",title:"İş görüşmesi",
+ scene:"Bir Amerikan şirketiyle video iş görüşmesindesin. Pozisyon: Bölge satış müdürü.",
+ lines:[
+ ["n","Interviewer","Thanks for joining us today. Can you start by telling me a little about yourself?","Bugün katıldığınız için teşekkürler. Bana biraz kendinizden bahsederek başlar mısınız?"],
+ ["y",[["Sure. I've spent the last ten years in B2B sales, mostly in logistics.","Tabii. Son on yılımı B2B satışta geçirdim, çoğunlukla lojistikte."],["Absolutely. I'm a sales manager with a track record of growing new markets.","Elbette. Yeni pazarları büyütme konusunda kanıtlanmış başarıları olan bir satış müdürüyüm."],["Of course. In short, I love building relationships and closing deals.","Tabii. Kısacası, ilişki kurmayı ve anlaşma bağlamayı seviyorum."]],"'track record' = geçmiş başarı kaydı. 'close a deal' = anlaşma bağlamak."],
+ ["n","Interviewer","What would you say is your biggest achievement?","En büyük başarınız ne derdiniz?"],
+ ["y",[["Last year, I grew our European revenue by forty percent.","Geçen yıl Avrupa gelirimizi yüzde kırk artırdım."],["I landed our biggest client ever, a deal worth two million dollars.","Şirketin şimdiye kadarki en büyük müşterisini kazandım, iki milyon dolarlık bir anlaşma."],["I built a sales team from scratch, from two people to fifteen.","Sıfırdan bir satış ekibi kurdum, iki kişiden on beşe."]],"'land a client' = müşteri kazanmak. 'from scratch' = sıfırdan. Rakam vermek çok etkili."],
+ ["n","Interviewer","Impressive. Tell me about a time you dealt with a difficult client.","Etkileyici. Zor bir müşteriyle uğraştığınız bir zamandan bahsedin."],
+ ["y",[["Sure. We had a client who was about to walk away over a delayed shipment.","Tabii. Geciken bir sevkiyat yüzünden işi bırakmak üzere olan bir müşterimiz vardı."],["One client kept changing the requirements, so I set up weekly check-ins to keep everyone aligned.","Bir müşteri sürekli gereksinimleri değiştiriyordu, ben de herkesi aynı çizgide tutmak için haftalık kontroller ayarladım."]],"'walk away' = vazgeçip gitmek. 'aligned' = uyumlu, aynı çizgide."],
+ ["n","Interviewer","How did you handle it?","Nasıl hallettiniz?"],
+ ["y",[["I owned the mistake, called them personally, and offered a discount on the next order. They're still a client today.","Hatayı üstlendim, onları bizzat aradım ve bir sonraki siparişe indirim teklif ettim. Bugün hâlâ müşterimiz."],["I listened first, then we agreed on a clear plan. In the end, they renewed for three years.","Önce dinledim, sonra net bir plan üzerinde anlaştık. Sonunda üç yıllığına yenilediler."]],"'own the mistake' = hatayı üstlenmek. ABD'de çok beğenilen bir tutum."],
+ ["n","Interviewer","Great. Do you have any questions for us?","Harika. Bize sormak istediğiniz bir şey var mı?"],
+ ["y",[["Yes. What does success look like in this role in the first six months?","Evet. Bu rolde ilk altı ayda başarı nasıl görünüyor?"],["What's the team culture like?","Ekip kültürü nasıl?"],["What are the next steps in the process?","Süreçteki sonraki adımlar neler?"]],"Mutlaka soru sor. 'I don't have any questions' demek ilgisiz görünür."],
+ ["n","Interviewer","Great questions. We'll be in touch by the end of next week.","Harika sorular. Gelecek haftanın sonuna kadar size döneceğiz."],
+ ["y",[["Thank you so much for your time. I really enjoyed our conversation.","Zaman ayırdığınız için çok teşekkürler. Sohbetimizden gerçekten keyif aldım."],["Thanks again. I look forward to hearing from you.","Tekrar teşekkürler. Sizden haber bekliyorum."]]]
+ ],
+ bank:[
+ ["Mülakat cümleleri",[
+  ["I'm a quick learner.","Hızlı öğrenirim."],
+  ["I work well under pressure.","Baskı altında iyi çalışırım."],
+  ["My greatest strength is building relationships.","En büyük gücüm ilişki kurmak."],
+  ["I'm looking for a new challenge.","Yeni bir meydan okuma arıyorum.","'Neden işten ayrılıyorsun?' sorusuna en güvenli cevap."],
+  ["That's a great question. Let me think about that for a second.","Çok güzel bir soru. Bir saniye düşüneyim.","Zaman kazanmak için çok doğal."],
+  ["What's the salary range for this position?","Bu pozisyonun maaş aralığı nedir?"]]]
+ ]},
+{id:"office",cat:"İş",icon:"🖥️",acc:"US",title:"Ofiste yardım isteme",
+ scene:"Ofistesin. Laptopun VPN'e bağlanmıyor ve bir iş arkadaşından yardım istiyorsun.",
+ lines:[
+ ["y",[["Hey, do you have a sec?","Selam, bir saniyen var mı?"],["Sorry to bug you, but could you help me with something?","Rahatsız ettiğim için kusura bakma ama bir konuda yardım edebilir misin?"],["Hey Mike, quick question.","Selam Mike, kısa bir soru."]],"'Do you have a sec?' = bir saniyen var mı? 'bug' = rahatsız etmek (samimi)."],
+ ["n","Mike","Sure, what's up?","Tabii, ne oldu?"],
+ ["y",[["My laptop won't connect to the VPN.","Laptopum VPN'e bağlanmıyor."],["I can't log into my email for some reason.","Nedense e-postama giriş yapamıyorum."],["The printer keeps jamming.","Yazıcı sürekli sıkışıyor."]],"'won't' = (bir türlü) …mıyor. 'for some reason' = nedense."],
+ ["n","Mike","Ugh, that happens. Have you tried restarting it?","Of, olur öyle. Yeniden başlatmayı denedin mi?"],
+ ["y",[["Yeah, twice. No luck.","Evet, iki kere. Olmadı."],["Not yet. Let me try that.","Henüz değil. Bir deneyeyim."]],"'No luck' = olmadı, şansım yaver gitmedi."],
+ ["n","Mike","Hmm. You should probably put in a ticket with IT. They're usually pretty quick.","Hmm. Muhtemelen IT'ye bir talep açmalısın. Genelde oldukça hızlılar.","'put in a ticket' = destek talebi açmak."],
+ ["y",[["Good idea. How do I do that?","İyi fikir. Bunu nasıl yapıyorum?"],["Okay, thanks. I owe you one.","Tamam, teşekkürler. Sana bir borcum var."],["Thanks, I'll do that.","Teşekkürler, öyle yapacağım."]],"'I owe you one' = sana borçluyum (iyilik için)."],
+ ["n","Mike","No problem. Just ping me if you get stuck.","Sorun değil. Takılırsan bana yaz.","'ping me' = bana (kısa) mesaj at. 'get stuck' = takılmak."]
+ ],
+ bank:[
+ ["Ofis dili",[
+  ["Could you cover for me this afternoon? I have a doctor's appointment.","Bu öğleden sonra yerime bakabilir misin? Doktor randevum var."],
+  ["I'm running a few minutes late.","Birkaç dakika gecikiyorum."],
+  ["I'm working from home today.","Bugün evden çalışıyorum."],
+  ["Can you loop me in on that email?","O e-postaya beni de ekler misin?","'loop someone in' = birini bilgiye dahil etmek."],
+  ["Just a heads-up, the meeting's been moved to three.","Bilgin olsun, toplantı saat üçe alındı.","'heads-up' = önceden haber/uyarı."],
+  ["I'm swamped right now. Can we talk later?","Şu an işim başımdan aşkın. Sonra konuşabilir miyiz?"],
+  ["I'm taking Friday off.","Cuma izin alıyorum."]]]
+ ]},
+{id:"networking",cat:"İş",icon:"🥂",acc:"UK",title:"Networking etkinliği",
+ scene:"Londra'da bir sektör etkinliğindesin. Elinde içecek, tanımadığın biriyle sohbet açıyorsun.",
+ lines:[
+ ["y",[["Hi, mind if I join you? I'm Altug.","Merhaba, katılsam sorun olur mu? Ben Altuğ."],["Hi there. Is this your first time at one of these?","Merhaba. Bu tür etkinliklere ilk gelişiniz mi?"],["Great talk earlier, wasn't it?","Az önceki konuşma harikaydı, değil mi?"]],"'..., wasn't it?' sohbet açmanın klasik İngiliz yolu."],
+ ["n","Claire","Not at all. I'm Claire. Yes, I thought it was really interesting. What brings you here?","Hiç olmaz. Ben Claire. Evet, bence çok ilginçti. Sizi buraya ne getirdi?","'What brings you here?' = buraya neden geldiniz?"],
+ ["y",[["I work in logistics. We're looking to expand into the UK.","Lojistikte çalışıyorum. İngiltere'ye açılmak istiyoruz."],["I'm here to meet potential partners, really.","Aslında potansiyel ortaklarla tanışmak için buradayım."]]],
+ ["n","Claire","Oh, brilliant. I'm in supply chain at a retail company, so we might have a lot in common.","Aa, harika. Ben bir perakende şirketinde tedarik zincirindeyim, o yüzden çok ortak noktamız olabilir."],
+ ["y",[["That's great. What are the biggest challenges for you at the moment?","Harika. Şu an sizin için en büyük zorluklar neler?"],["Oh really? Which company?","Gerçekten mi? Hangi şirket?"]]],
+ ["n","Claire","Honestly, delivery times. Customers want everything yesterday.","Açıkçası teslimat süreleri. Müşteriler her şeyi dün istiyor.","'want everything yesterday' = her şeyi hemen istemek (deyim)."],
+ ["y",[["Tell me about it. That's exactly what we help with.","Bana mı anlatıyorsun. Tam olarak bunda yardımcı oluyoruz."],["I know the feeling. Maybe we should grab a coffee sometime and chat properly.","O hissi bilirim. Belki bir ara kahve içip düzgünce konuşmalıyız."]]],
+ ["n","Claire","I'd like that. Here's my card.","Çok isterim. Kartım burada."],
+ ["y",[["Thanks. Here's mine. I'll drop you an email next week.","Teşekkürler. Bu da benimki. Gelecek hafta size bir e-posta atarım."],["Lovely to meet you, Claire. Let's connect on LinkedIn.","Tanıştığıma çok memnun oldum Claire. LinkedIn'de bağlantı kuralım."]],"'drop someone an email' = birine e-posta atmak."]
+ ]},
+/* ====================== GÜNLÜK ====================== */
 {id:"shopping",cat:"Günlük",icon:"🛍️",acc:"US",title:"Mağazada alışveriş",
  scene:"Bir giyim mağazasındasın. Beğendiğin bir ceket var ama bedeni olmayabilir.",
  lines:[
  ["n","Sales assistant","Hi there! Are you finding everything okay?","Merhaba! Her şeyi bulabiliyor musunuz?"],
- ["y",[["I'm just looking, thanks.","Sadece bakıyorum, teşekkürler."],["Actually, do you have this in a medium?","Aslında, bunun medium'u var mı?"]],"'I'm just looking' / 'Just browsing' = sadece bakıyorum."],
+ ["y",[["I'm just looking, thanks.","Sadece bakıyorum, teşekkürler."],["Actually, do you have this in a medium?","Aslında, bunun medium'u var mı?"],["Do you have this in another color?","Bunun başka rengi var mı?"],["I'm looking for a gift for my wife.","Eşime bir hediye arıyorum."]],"'I'm just looking' / 'Just browsing' = sadece bakıyorum."],
  ["n","Sales assistant","Let me check in the back for you. Here you go! The fitting rooms are right over there.","Arkada sizin için bakayım. Buyrun! Deneme kabinleri hemen şurada."],
- ["y",[["Thanks. It's a little tight. Do you have it in a large?","Teşekkürler. Biraz dar. Large'ı var mı?"],["Perfect, it fits really well.","Mükemmel, tam oldu."]],"'It fits' = tam oldu. 'It's a little tight/loose' = biraz dar/bol."],
+ ["y",[["Thanks. It's a little tight. Do you have it in a large?","Teşekkürler. Biraz dar. Large'ı var mı?"],["Perfect, it fits really well.","Mükemmel, tam oldu."],["It's a bit too long. Do you do alterations?","Biraz fazla uzun. Tadilat yapıyor musunuz?"]],"'It fits' = tam oldu. 'tight/loose' = dar/bol. 'alterations' = terzi tadilatı."],
  ["n","Sales assistant","Good news, it's also twenty percent off today.","İyi haber, bugün ayrıca yüzde yirmi indirimli."],
- ["y",[["Oh, nice! I'll take it.","Aa, güzel! Alıyorum."],["Great. Do you take Apple Pay?","Harika. Apple Pay kabul ediyor musunuz?"]],"'I'll take it' = alıyorum. Satın alma kararının en doğal hali."],
- ["n","Sales assistant","We sure do. Would you like your receipt printed or emailed?","Tabii ki. Fişinizin basılmasını mı yoksa e-postayla gönderilmesini mi istersiniz?"],
- ["y",[["Printed is fine. What's your return policy?","Basılı olsun. İade politikanız nedir?"],["Email is fine, thanks.","E-posta olur, teşekkürler."]]],
+ ["y",[["Oh, nice! I'll take it.","Aa, güzel! Alıyorum."],["Great. Do you take Apple Pay?","Harika. Apple Pay kabul ediyor musunuz?"],["Does the discount apply to this shirt too?","İndirim bu gömleğe de geçerli mi?"]],"'I'll take it' = alıyorum."],
+ ["n","Sales assistant","We sure do. Would you like your receipt printed or emailed?","Tabii ki. Fişiniz basılı mı olsun, e-postayla mı?"],
+ ["y",[["Printed is fine. What's your return policy?","Basılı olsun. İade politikanız nedir?"],["Email is fine, thanks.","E-posta olur, teşekkürler."],["Could you gift-wrap it?","Hediye paketi yapabilir misiniz?"]]],
  ["n","Sales assistant","You've got thirty days with the receipt. Have a great day!","Fişle otuz gün içinde iade edebilirsiniz. İyi günler!"],
  ["y",[["Thanks, you too!","Teşekkürler, size de!"],["Appreciate it, bye!","Sağ olun, hoşça kalın!"]]]
-]},
+ ],
+ bank:[
+ ["Alışveriş",[
+  ["How much is this?","Bu ne kadar?"],
+  ["Is this on sale?","Bu indirimde mi?"],
+  ["Where are the fitting rooms?","Deneme kabinleri nerede?","UK 'changing rooms'."],
+  ["I'd like to return this. It doesn't fit.","Bunu iade etmek istiyorum. Olmadı."],
+  ["Can I exchange this for a different size?","Bunu başka bir bedenle değiştirebilir miyim?"],
+  ["Do you have a smaller size?","Daha küçük bedeniniz var mı?"],
+  ["I'll think about it, thanks.","Bir düşüneyim, teşekkürler.","Almadan çıkmanın kibar yolu."],
+  ["Can I get a tax refund on this?","Bunun için vergi iadesi alabilir miyim?"]]]
+ ]},
+{id:"supermarket",cat:"Günlük",icon:"🛒",acc:"US",title:"Süpermarket ve kasa",
+ scene:"Süpermarkettesin. Bir ürünü bulamıyorsun, sonra kasaya gidiyorsun.",
+ lines:[
+ ["y",[["Excuse me, where can I find the olive oil?","Pardon, zeytinyağını nerede bulabilirim?"],["Hi, do you guys carry Greek yogurt?","Merhaba, sizde Yunan yoğurdu var mı?"],["Sorry, which aisle is the bread in?","Pardon, ekmek hangi reyonda?"]],"'aisle' = reyon (okunuşu: 'ayl'). 'Do you carry...?' = …satıyor musunuz?"],
+ ["n","Employee","Aisle seven, next to the vinegar.","Yedinci reyon, sirkenin yanında."],
+ ["y",[["Great, thanks!","Harika, teşekkürler!"],["Thanks. Do you have any in a bigger size?","Teşekkürler. Daha büyük boyu var mı?"]]],
+ ["n","Cashier","Hi! Did you find everything okay?","Merhaba! Her şeyi bulabildiniz mi?"],
+ ["y",[["Yep, all good, thanks.","Evet, her şey yolunda, teşekkürler."],["Yeah, thanks. Is this on sale? The sign said two for five.","Evet, teşekkürler. Bu indirimde mi? Tabelada iki tanesi beş yazıyordu."]]],
+ ["n","Cashier","Do you have a rewards card with us?","Bizde puan kartınız var mı?"],
+ ["y",[["No, I don't.","Hayır, yok."],["No. Is it free to sign up?","Hayır. Üye olmak ücretsiz mi?"]]],
+ ["n","Cashier","Paper or plastic? Or did you bring your own bag?","Kâğıt mı plastik mi? Yoksa kendi çantanızı mı getirdiniz?"],
+ ["y",[["Paper is fine.","Kâğıt olur."],["I've got my own bag, thanks.","Kendi çantam var, teşekkürler."],["Could you double-bag the heavy stuff?","Ağır şeyleri çift poşete koyabilir misiniz?"]]],
+ ["n","Cashier","Your total is forty-two eighteen. Would you like cash back?","Toplam 42,18. Para çekmek ister misiniz?","'cash back' = kasadan kartla nakit çekmek."],
+ ["y",[["No thanks.","Hayır, teşekkürler."],["Yes, twenty dollars, please.","Evet, yirmi dolar lütfen."]]]
+ ]},
 {id:"pharmacy",cat:"Günlük",icon:"💊",acc:"US",title:"Eczanede",
  scene:"Boğazın ağrıyor ve hafif öksürüğün var. Eczaneye girip eczacıyla konuşuyorsun.",
  lines:[
  ["n","Pharmacist","Hi, what can I help you with today?","Merhaba, bugün size nasıl yardımcı olabilirim?"],
- ["y",[["Hi, I've got a really bad sore throat. Do you have anything for that?","Merhaba, boğazım çok kötü ağrıyor. Onun için bir şeyiniz var mı?"],["Hi, I think I'm coming down with a cold.","Merhaba, sanırım soğuk algınlığına yakalanıyorum."]],"'I've got a...' hastalıkta çok doğal: 'I've got a headache/a cold'. 'come down with' = hastalanmak üzere olmak."],
+ ["y",[["Hi, I've got a really bad sore throat. Do you have anything for that?","Merhaba, boğazım çok kötü ağrıyor. Onun için bir şeyiniz var mı?"],["Hi, I think I'm coming down with a cold.","Merhaba, sanırım soğuk algınlığına yakalanıyorum."],["Hi, I need something for a headache.","Merhaba, baş ağrısı için bir şeye ihtiyacım var."],["Hi, I'm picking up a prescription for Demir.","Merhaba, Demir adına reçete almaya geldim."]],"'I've got a...' hastalıkta çok doğal. 'come down with' = hastalanmak üzere olmak. 'prescription' = reçete."],
  ["n","Pharmacist","Sorry to hear that. Any fever or other symptoms?","Geçmiş olsun. Ateş ya da başka belirti var mı?"],
- ["y",[["No fever, just a bit of a cough.","Ateş yok, sadece biraz öksürük."],["I've had a slight fever since last night.","Dün geceden beri hafif ateşim var."]]],
+ ["y",[["No fever, just a bit of a cough.","Ateş yok, sadece biraz öksürük."],["I've had a slight fever since last night.","Dün geceden beri hafif ateşim var."],["My nose is really stuffy and I can't sleep.","Burnum çok tıkalı ve uyuyamıyorum."]],"'stuffy nose' = tıkalı burun. 'runny nose' = akan burun."],
  ["n","Pharmacist","Okay. These lozenges are good, and this cough syrup works really well.","Tamam. Bu pastiller iyi, bu öksürük şurubu da çok iyi işe yarıyor."],
- ["y",[["How often should I take it?","Ne sıklıkla almalıyım?"],["Does it make you drowsy?","Uyku yapar mı?"]],"'drowsy' = uyku hali. İlaç alırken mutlaka sorulacak soru."],
+ ["y",[["How often should I take it?","Ne sıklıkla almalıyım?"],["Does it make you drowsy?","Uyku yapar mı?"],["Is it okay to take with ibuprofen?","İbuprofenle birlikte almak sorun olur mu?"]],"'drowsy' = uyku hali."],
  ["n","Pharmacist","Two teaspoons every four hours. It might make you a little drowsy, so avoid driving.","Dört saatte bir iki çay kaşığı. Biraz uyku yapabilir, araba kullanmaktan kaçının."],
  ["y",[["Got it. I'll take both, thanks.","Anladım. İkisini de alayım, teşekkürler."],["Okay, I'll just take the lozenges then.","Tamam, o zaman sadece pastilleri alayım."]]],
- ["n","Pharmacist","Sure. Feel better soon!","Tabii. Çabuk iyileşin!","'Feel better!' = Geçmiş olsun / iyileş."]
-]},
-{id:"directions",cat:"Günlük",icon:"🗺️",acc:"UK",title:"Yol sorma",
- scene:"Londra sokaklarındasın, telefonunun şarjı bitti. Birine en yakın metro istasyonunu soruyorsun.",
+ ["n","Pharmacist","Sure. Feel better soon!","Tabii. Çabuk iyileşin!","'Feel better!' = Geçmiş olsun."]
+ ]},
+{id:"doctor",cat:"Günlük",icon:"🩺",acc:"US",title:"Doktor randevusu",
+ scene:"Birkaç gündür midende ağrı var. Doktorun muayenehanesindesin.",
  lines:[
- ["y",[["Excuse me, sorry to bother you. Do you know where the nearest Tube station is?","Pardon, rahatsız ettiğim için kusura bakmayın. En yakın metro istasyonu nerede biliyor musunuz?"],["Sorry, could you tell me how to get to the Tube?","Pardon, metroya nasıl gidebileceğimi söyleyebilir misiniz?"]],"İngilizler yabancıya hep 'Sorry' ile başlar. 'the Tube' = Londra metrosu."],
- ["n","Local","Yeah, sure. Go straight down here, take the second left, and it's just on your right.","Evet, tabii. Buradan düz gidin, ikinci soldan dönün, hemen sağınızda."],
- ["y",[["Second left, then it's on the right?","İkinci sol, sonra sağda mı?"],["Sorry, could you say that again?","Pardon, tekrar söyler misiniz?"]],"Tarifi tekrar ederek teyit etmek çok doğal ve akıllıca."],
- ["n","Local","That's it. It's about a five-minute walk. You can't miss it.","Aynen. Yürüyerek beş dakika kadar. Kaçırmanız imkânsız.","'You can't miss it' = kesin görürsünüz."],
- ["y",[["Brilliant, thanks so much.","Harika, çok teşekkürler."],["Cheers, really appreciate it.","Sağ olun, gerçekten minnettarım."]]],
- ["n","Local","No worries. Enjoy London!","Ne demek. Londra'nın tadını çıkarın!"]
-]},
-{id:"small-talk",cat:"Sosyal",icon:"🎉",acc:"US",title:"Partide tanışma",
- scene:"İş arkadaşın Emma'nın doğum günü partisindesin. Tanımadığın biri yanına geliyor.",
+ ["n","Receptionist","Hi, do you have an appointment?","Merhaba, randevunuz var mı?"],
+ ["y",[["Yes, at two-thirty. The name's Demir.","Evet, 14:30'da. Adım Demir."],["No, but is there any way I could see a doctor today?","Hayır ama bugün bir doktora görünmemin bir yolu var mı?"]]],
+ ["n","Doctor","Hi, I'm Dr. Patel. What brings you in today?","Merhaba, ben Dr. Patel. Bugün sizi buraya ne getirdi?","Doktorların klasik açılış sorusu."],
+ ["y",[["I've had a stomachache for the past three days.","Son üç gündür midem ağrıyor."],["I've been having this pain in my lower back.","Belimde bir ağrı var."],["I've been feeling really tired and dizzy lately.","Son zamanlarda çok yorgun ve başım dönüyor."]],"'I've had... for...' / 'I've been having...' süren şikâyetler için. 'dizzy' = başı dönen."],
+ ["n","Doctor","I see. Is it a sharp pain or more of a dull ache?","Anlıyorum. Keskin bir ağrı mı yoksa daha çok künt bir sızı mı?"],
+ ["y",[["It's more of a dull ache, but it gets worse after I eat.","Daha çok künt bir sızı ama yemekten sonra kötüleşiyor."],["It's sharp. It comes and goes.","Keskin. Gelip gidiyor."]],"'sharp' = keskin, batan. 'dull ache' = künt sızı. 'comes and goes' = gelip geçiyor."],
+ ["n","Doctor","Are you taking any medication? Any allergies?","Herhangi bir ilaç kullanıyor musunuz? Alerjiniz var mı?"],
+ ["y",[["No medication. I'm allergic to penicillin.","İlaç yok. Penisiline alerjim var."],["Just vitamins. No allergies that I know of.","Sadece vitamin. Bildiğim bir alerjim yok."]],"'that I know of' = bildiğim kadarıyla."],
+ ["n","Doctor","Okay. It looks like gastritis. I'll prescribe something, and let's see how you feel in a week.","Tamam. Gastrit gibi görünüyor. Bir şey yazacağım, bir hafta sonra nasıl hissettiğinize bakalım."],
+ ["y",[["Is there anything I should avoid eating?","Yemekten kaçınmam gereken bir şey var mı?"],["Should I come back for a follow-up?","Kontrole tekrar gelmeli miyim?"],["Will my insurance cover this?","Sigortam bunu karşılar mı?"]],"'follow-up' = kontrol randevusu."],
+ ["n","Doctor","Avoid spicy food, coffee and alcohol for now. Come back if it doesn't get better.","Şimdilik acı yemek, kahve ve alkolden kaçının. Düzelmezse tekrar gelin."]
+ ],
+ bank:[
+ ["Şikâyetler",[
+  ["I've got a terrible headache.","Korkunç bir baş ağrım var."],
+  ["I think I've sprained my ankle.","Sanırım bileğimi burktum."],
+  ["I've been throwing up since last night.","Dün geceden beri kusuyorum.","'throw up' = kusmak (günlük dil)."],
+  ["I have a rash on my arm.","Kolumda kızarıklık/döküntü var."],
+  ["I can't stop coughing.","Öksürüğüm durmuyor."],
+  ["It hurts when I breathe.","Nefes alınca acıyor."],
+  ["I need a doctor's note for work.","İş için doktor raporu lazım."]]]
+ ]},
+{id:"bank",cat:"Günlük",icon:"🏦",acc:"UK",title:"Bankada hesap açma",
+ scene:"İngiltere'ye taşındın, bir bankada hesap açmak istiyorsun.",
  lines:[
- ["n","Jake","Hey! I don't think we've met. I'm Jake.","Selam! Sanırım tanışmadık. Ben Jake."],
- ["y",[["Hey Jake, I'm Altug. Nice to meet you.","Selam Jake, ben Altuğ. Memnun oldum."],["Hi, I'm Altug. Good to meet you.","Merhaba, ben Altuğ. Tanıştığıma memnun oldum."]],"Kitap: 'How do you do?' — bunu artık kimse demiyor!"],
- ["n","Jake","Nice to meet you too. So how do you know Emma?","Ben de memnun oldum. Emma'yı nereden tanıyorsun?"],
- ["y",[["We work together. How about you?","Birlikte çalışıyoruz. Ya sen?"],["We're coworkers. What about you?","İş arkadaşıyız. Sen?"]],"'How about you?' / 'What about you?' sohbeti karşıya atmanın en doğal yolu."],
- ["n","Jake","We went to college together. So where are you from originally?","Üniversiteye beraber gittik. Peki aslen nerelisin?"],
- ["y",[["I'm from Turkey, from Istanbul.","Türkiye'denim, İstanbul'dan."],["Originally from Istanbul, but I've been here for a few months.","Aslen İstanbul'danım ama birkaç aydır buradayım."]]],
- ["n","Jake","No way! I've always wanted to go. How are you liking it here so far?","Yok artık! Hep gitmek istemişimdir. Burayı şimdiye kadar nasıl buldun?","'No way!' = yok artık! (şaşkınlık, olumlu)."],
- ["y",[["I love it. The weather's taking some getting used to, though.","Bayılıyorum. Ama havaya alışmak biraz zaman alıyor."],["So far so good. People are super friendly.","Şimdilik iyi. İnsanlar çok samimi."]],"'takes some getting used to' = alışmak zaman alıyor. 'though' cümle sonunda = ama."],
- ["n","Jake","Ha, tell me about it. So what do you do?","Ha, bana mı anlatıyorsun. Peki ne iş yapıyorsun?","'Tell me about it' = aynen öyle / bana mı diyorsun (katılma)."],
- ["y",[["I'm in sales. It keeps me pretty busy.","Satıştayım. Beni oldukça meşgul ediyor."],["I work in logistics. Not the most exciting, but I like it.","Lojistikte çalışıyorum. En heyecanlı iş değil ama seviyorum."]]],
- ["n","Jake","Nice. Well, I'm gonna grab another drink. It was great chatting with you!","Güzel. Ben bir içki daha alacağım. Seninle sohbet etmek çok güzeldi!","'gonna' = going to. Konuşmada hep böyle söylenir."],
- ["y",[["You too. Catch you later!","Ben de öyle. Sonra görüşürüz!"],["Likewise. See you around!","Aynen. Görüşürüz!"]],"'Likewise' = ben de / aynı şekilde."]
-]},
+ ["y",[["Hi, I'd like to open a current account, please.","Merhaba, vadesiz hesap açmak istiyorum lütfen."],["Hi, I've just moved here and I need to set up a bank account.","Merhaba, buraya yeni taşındım ve banka hesabı açmam lazım."]],"UK 'current account' = vadesiz hesap. US 'checking account'."],
+ ["n","Banker","Of course. Have you got some ID and proof of address?","Tabii. Kimlik ve adres belgeniz var mı?","'proof of address' = ikametgâh belgesi (fatura vb.)."],
+ ["y",[["I've got my passport and my tenancy agreement.","Pasaportum ve kira sözleşmem var."],["What counts as proof of address?","Adres belgesi olarak ne geçerli?"],["I only moved last week. Will a letter from my employer do?","Daha geçen hafta taşındım. İşverenimden bir mektup olur mu?"]],"'Will ... do?' = … yeterli olur mu?"],
+ ["n","Banker","That'll be fine. Will you need a debit card and online banking?","Olur. Banka kartı ve internet bankacılığına ihtiyacınız olacak mı?"],
+ ["y",[["Yes, both, please.","Evet, ikisi de lütfen."],["Yes. Are there any monthly fees?","Evet. Aylık ücret var mı?"],["How long does it take for the card to arrive?","Kartın gelmesi ne kadar sürer?"]]],
+ ["n","Banker","No monthly fee on this account. The card should arrive in about five working days.","Bu hesapta aylık ücret yok. Kart yaklaşık beş iş günü içinde gelir."],
+ ["y",[["Great. Can I transfer money from abroad into it?","Harika. Yurtdışından bu hesaba para aktarabilir miyim?"],["Perfect. That's everything, thanks.","Mükemmel. Hepsi bu, teşekkürler."]]],
+ ["n","Banker","Yes, you'll just need your sort code and account number. Here they are.","Evet, sadece şube kodunuza ve hesap numaranıza ihtiyacınız olacak. İşte burada.","UK 'sort code' = şube kodu."]
+ ],
+ bank:[
+ ["Banka",[
+  ["I'd like to withdraw some cash.","Biraz nakit çekmek istiyorum."],
+  ["I'd like to make a deposit.","Para yatırmak istiyorum."],
+  ["My card got stuck in the ATM.","Kartım ATM'de sıkıştı.","UK'de ATM'ye 'cash machine' de denir."],
+  ["I think my card's been stolen. Could you block it?","Sanırım kartım çalındı. Bloke edebilir misiniz?"],
+  ["What's the exchange rate today?","Bugünkü döviz kuru nedir?"],
+  ["There's a charge on my statement I don't recognize.","Hesap dökümümde tanımadığım bir harcama var."]]]
+ ]},
+{id:"barber",cat:"Günlük",icon:"💈",acc:"US",title:"Berberde",
+ scene:"Berbere gittin. Ne istediğini net anlatman gerek.",
+ lines:[
+ ["n","Barber","Hey man, come on in. What are we doing today?","Selam dostum, gel içeri. Bugün ne yapıyoruz?"],
+ ["y",[["Just a trim, please. Not too short.","Sadece uçlarını al lütfen. Çok kısa olmasın."],["Short on the sides, a little longer on top.","Yanlar kısa, üstü biraz daha uzun."],["Could you clean it up and do my beard too?","Bir düzeltir misin, sakalımı da yapar mısın?"]],"'trim' = uç alma, hafif düzeltme."],
+ ["n","Barber","Got it. What number on the sides? A two? A three?","Anladım. Yanlar kaç numara? İki mi? Üç mü?","Makine numarası: 1 = çok kısa, 4 = daha uzun."],
+ ["y",[["A two, faded up.","İki numara, yukarı doğru degrade."],["Let's go with a three.","Üç yapalım."],["I'm not sure. What would you recommend?","Emin değilim. Sen ne önerirsin?"]],"'fade' = degrade (aşağıdan yukarı kısadan uzuna)."],
+ ["n","Barber","How's that? Want me to take a little more off the top?","Nasıl? Üstten biraz daha alayım mı?"],
+ ["y",[["That's perfect. Thanks, man.","Mükemmel. Sağ ol dostum."],["Maybe just a little bit more.","Belki sadece biraz daha."],["No, that's good. Could you just tidy up the neckline?","Hayır, iyi. Sadece ense çizgisini düzeltebilir misin?"]],"'take off' = (saçtan) almak."]
+ ]},
 {id:"gym",cat:"Günlük",icon:"🏋️",acc:"US",title:"Spor salonuna üyelik",
  scene:"Yeni taşındığın mahalledeki spor salonuna üyelik hakkında bilgi almaya gittin.",
  lines:[
  ["n","Staff","Hey, welcome! Have you been here before?","Selam, hoş geldin! Daha önce geldin mi buraya?"],
- ["y",[["No, first time. I just moved to the area.","Hayır, ilk kez. Bu bölgeye yeni taşındım."],["Nope. I was wondering about membership options.","Hayır. Üyelik seçeneklerini merak ediyordum."]],"'I was wondering about...' = …'i merak ediyordum (kibar soru başlatma)."],
- ["n","Staff","Awesome. We've got a monthly plan for forty-nine bucks, or an annual one that works out a bit cheaper.","Süper. Aylık 49 dolarlık planımız var, ya da yıllık, o biraz daha ucuza geliyor.","'bucks' = dolar (günlük dil). 'works out cheaper' = daha ucuza gelir."],
- ["y",[["Is there a sign-up fee?","Kayıt ücreti var mı?"],["Can I cancel the monthly one anytime?","Aylık olanı istediğim zaman iptal edebilir miyim?"]]],
- ["n","Staff","There's usually a fee, but we're waiving it this month. Want to take a quick tour first?","Normalde ücret var ama bu ay almıyoruz. Önce hızlıca bir gezmek ister misin?","'waive a fee' = ücreti almamak, muaf tutmak."],
+ ["y",[["No, first time. I just moved to the area.","Hayır, ilk kez. Bu bölgeye yeni taşındım."],["Nope. I was wondering about membership options.","Hayır. Üyelik seçeneklerini merak ediyordum."],["Do you offer a free trial?","Ücretsiz deneme sunuyor musunuz?"]],"'I was wondering about...' = …'i merak ediyordum."],
+ ["n","Staff","Awesome. We've got a monthly plan for forty-nine bucks, or an annual one that works out a bit cheaper.","Süper. Aylık 49 dolarlık planımız var, ya da yıllık, o biraz daha ucuza geliyor.","'bucks' = dolar (günlük dil)."],
+ ["y",[["Is there a sign-up fee?","Kayıt ücreti var mı?"],["Can I cancel the monthly one anytime?","Aylık olanı istediğim zaman iptal edebilir miyim?"],["Does that include classes?","Dersler buna dahil mi?"]]],
+ ["n","Staff","There's usually a fee, but we're waiving it this month. Want to take a quick tour first?","Normalde ücret var ama bu ay almıyoruz. Önce hızlıca bir gezmek ister misin?","'waive a fee' = ücreti almamak."],
  ["y",[["Sure, that'd be great.","Tabii, çok iyi olur."],["I'm good, I'll just sign up now.","Gerek yok, şimdi kaydolayım."]]],
- ["n","Staff","Cool. Here's the free weights area, cardio's upstairs, and classes are in the back studio.","Güzel. Burası serbest ağırlık alanı, kardiyo üst katta, dersler de arkadaki stüdyoda."],
- ["y",[["What are the hours on weekends?","Hafta sonu çalışma saatleri nedir?"],["Is it usually busy in the evenings?","Akşamları genelde kalabalık mı?"]]],
- ["n","Staff","We're open six to ten on weekends. Evenings get pretty packed, so mornings are your best bet.","Hafta sonu altıdan ona açığız. Akşamlar epey kalabalık oluyor, en iyisi sabahlar.","'packed' = tıklım tıklım. 'your best bet' = en iyi seçeneğin."],
- ["y",[["Good to know. Let's do the monthly plan.","İyi ki söyledin. Aylık planı yapalım."],["Okay, I'm sold. Where do I sign?","Tamam, ikna oldum. Nereyi imzalıyorum?"]],"'I'm sold' = ikna oldum (şakacı, çok doğal)."]
-]}
+ ["n","Staff","Evenings get pretty packed, so mornings are your best bet.","Akşamlar epey kalabalık oluyor, en iyisi sabahlar.","'packed' = tıklım tıklım. 'your best bet' = en iyi seçeneğin."],
+ ["y",[["Good to know. Let's do the monthly plan.","İyi ki söyledin. Aylık planı yapalım."],["Okay, I'm sold. Where do I sign?","Tamam, ikna oldum. Nereyi imzalıyorum?"]],"'I'm sold' = ikna oldum."]
+ ]},
+{id:"landlord",cat:"Günlük",icon:"🏠",acc:"US",title:"Ev kiralama",
+ scene:"Bir daireye bakmaya geldin. Ev sahibine sorular soruyorsun.",
+ lines:[
+ ["n","Landlord","Come on in. So this is the living room, and the bedrooms are down the hall.","Gelin içeri. Burası oturma odası, yatak odaları koridorun sonunda."],
+ ["y",[["It's nice and bright. How much is the rent?","Güzel ve aydınlık. Kira ne kadar?"],["Are utilities included in the rent?","Faturalar kiraya dahil mi?"],["How long is the lease?","Kira sözleşmesi ne kadar süreli?"]],"'utilities' = elektrik, su, doğalgaz faturaları. 'lease' = kira sözleşmesi (US)."],
+ ["n","Landlord","It's twenty-four hundred a month, plus utilities. It's a one-year lease.","Aylık 2400, faturalar hariç. Bir yıllık sözleşme.","'twenty-four hundred' = 2400. Amerikalılar böyle söyler."],
+ ["y",[["How much is the security deposit?","Depozito ne kadar?"],["Are pets allowed?","Evcil hayvana izin var mı?"],["Is there any flexibility on the rent?","Kirada esneklik var mı?"]]],
+ ["n","Landlord","One month's rent as a deposit. And yes, small pets are fine.","Depozito bir aylık kira. Ve evet, küçük evcil hayvanlar sorun değil."],
+ ["y",[["Who do I call if something breaks?","Bir şey bozulursa kimi ararım?"],["Is there laundry in the building?","Binada çamaşırhane var mı?","ABD'de birçok dairede çamaşır makinesi yoktur, binada ortak 'laundry room' olur."],["When would it be available?","Ne zaman müsait olur?"]]],
+ ["n","Landlord","It's available from the first. If you're interested, I'll send you the application.","Ayın birinden itibaren müsait. İlgileniyorsanız başvuru formunu göndereyim."],
+ ["y",[["I'm definitely interested. Please send it over.","Kesinlikle ilgileniyorum. Lütfen gönderin."],["Let me think about it and get back to you.","Bir düşüneyim, size dönerim."]]]
+ ]},
+/* ====================== SOSYAL ====================== */
+{id:"small-talk",cat:"Sosyal",icon:"🎉",acc:"US",title:"Partide tanışma",
+ scene:"İş arkadaşın Emma'nın doğum günü partisindesin. Tanımadığın biri yanına geliyor.",
+ lines:[
+ ["n","Jake","Hey! I don't think we've met. I'm Jake.","Selam! Sanırım tanışmadık. Ben Jake."],
+ ["y",[["Hey Jake, I'm Altug. Nice to meet you.","Selam Jake, ben Altuğ. Memnun oldum."],["Hi, I'm Altug. Good to meet you.","Merhaba, ben Altuğ. Tanıştığıma memnun oldum."],["Hey man, Altug. Nice to meet you.","Selam dostum, Altuğ. Memnun oldum."]],"Kitap: 'How do you do?' Bunu artık kimse demiyor!"],
+ ["n","Jake","Nice to meet you too. So how do you know Emma?","Ben de memnun oldum. Emma'yı nereden tanıyorsun?"],
+ ["y",[["We work together. How about you?","Birlikte çalışıyoruz. Ya sen?"],["We're coworkers. What about you?","İş arkadaşıyız. Sen?"]],"'How about you?' sohbeti karşıya atmanın en doğal yolu."],
+ ["n","Jake","We went to college together. So where are you from originally?","Üniversiteye beraber gittik. Peki aslen nerelisin?"],
+ ["y",[["I'm from Turkey, from Istanbul.","Türkiye'denim, İstanbul'dan."],["Originally from Istanbul, but I've been here for a few months.","Aslen İstanbul'danım ama birkaç aydır buradayım."]]],
+ ["n","Jake","No way! I've always wanted to go. How are you liking it here so far?","Yok artık! Hep gitmek istemişimdir. Burayı şimdiye kadar nasıl buldun?","'No way!' = yok artık! (şaşkınlık)."],
+ ["y",[["I love it. The weather's taking some getting used to, though.","Bayılıyorum. Ama havaya alışmak biraz zaman alıyor."],["So far so good. People are super friendly.","Şimdilik iyi. İnsanlar çok samimi."],["It's great, but I really miss the food back home.","Harika ama memleketin yemeklerini çok özlüyorum."]],"'takes some getting used to' = alışmak zaman alıyor. 'though' cümle sonunda = ama."],
+ ["n","Jake","Ha, tell me about it. So what do you do?","Ha, bana mı anlatıyorsun. Peki ne iş yapıyorsun?","'Tell me about it' = aynen öyle."],
+ ["y",[["I'm in sales. It keeps me pretty busy.","Satıştayım. Beni oldukça meşgul ediyor."],["I work in logistics. Not the most exciting, but I like it.","Lojistikte çalışıyorum. En heyecanlı iş değil ama seviyorum."]]],
+ ["n","Jake","Nice. Well, I'm gonna grab another drink. It was great chatting with you!","Güzel. Ben bir içki daha alacağım. Seninle sohbet etmek çok güzeldi!","'gonna' = going to."],
+ ["y",[["You too. Catch you later!","Ben de öyle. Sonra görüşürüz!"],["Likewise. See you around!","Aynen. Görüşürüz!"]],"'Likewise' = ben de / aynı şekilde."]
+ ],
+ bank:[
+ ["Sohbet açma ve sürdürme",[
+  ["How's your week going?","Haftan nasıl geçiyor?"],
+  ["Any plans for the weekend?","Hafta sonu için planın var mı?"],
+  ["How was your weekend?","Hafta sonun nasıldı?"],
+  ["Crazy weather we're having, huh?","Ne garip hava, değil mi?"],
+  ["That sounds awesome.","Kulağa harika geliyor."],
+  ["Oh really? How come?","Gerçekten mi? Neden?","'How come?' = nasıl yani/neden (samimi)."],
+  ["No way! That's crazy.","Yok artık! Çılgınca."],
+  ["Anyway, it was great talking to you.","Neyse, seninle konuşmak çok güzeldi.","Sohbeti kibarca bitirmenin yolu."]]]
+ ]},
+{id:"neighbor",cat:"Sosyal",icon:"🏡",acc:"UK",title:"Komşuyla sohbet",
+ scene:"Yeni taşındığın evin önünde komşunla karşılaştın.",
+ lines:[
+ ["n","Neighbour","Hiya! You must be the new neighbours. I'm Linda from number twelve.","Merhaba! Siz yeni komşular olmalısınız. Ben 12 numaradan Linda."],
+ ["y",[["Hi Linda, lovely to meet you. I'm Altug.","Merhaba Linda, tanıştığıma çok memnun oldum. Ben Altuğ."],["Yes, that's us! We moved in on Saturday.","Evet, biziz! Cumartesi taşındık."]]],
+ ["n","Neighbour","How are you finding the area?","Bölgeyi nasıl buldunuz?","'How are you finding...?' = …'i nasıl buldun? (UK)."],
+ ["y",[["It's lovely. Really quiet.","Çok güzel. Gerçekten sessiz."],["We love it so far. Is there a good supermarket nearby?","Şimdiye kadar bayıldık. Yakında iyi bir süpermarket var mı?"],["Still getting our bearings, to be honest.","Açıkçası hâlâ etrafı tanımaya çalışıyoruz."]],"'get your bearings' = yönünü/çevreni tanımak."],
+ ["n","Neighbour","There's a big Tesco just round the corner. And bin day is Tuesday, by the way.","Hemen köşede büyük bir Tesco var. Bu arada çöp günü salı.","'bin day' = çöplerin toplandığı gün (UK)."],
+ ["y",[["Oh, good to know. Thanks!","Aa, bunu bilmek iyi oldu. Teşekkürler!"],["Brilliant, thanks for the heads-up.","Harika, haber verdiğin için teşekkürler."]]],
+ ["n","Neighbour","Anyway, if you ever need anything, just knock.","Neyse, bir şeye ihtiyacınız olursa kapıyı çalmanız yeterli."],
+ ["y",[["That's really kind of you. Same goes for us.","Çok naziksiniz. Bizim için de aynısı geçerli."],["Thanks so much. You'll have to pop round for a cup of tea sometime.","Çok teşekkürler. Bir ara bir fincan çaya uğramalısınız."]],"'pop round' = uğramak (UK). 'Same goes for us' = bizim için de geçerli."]
+ ]}
 ];
 
 // Natural vs textbook phrase pack
@@ -519,6 +993,38 @@ function srError(e){
   return"Bir sorun oldu ("+e+"). Tekrar dene.";
 }
 
+
+/* ---------- Phrase bank ---------- */
+function bankCount(sc){return (sc.bank||[]).reduce((a,g)=>a+g[1].length,0)}
+let bankScores=LS.get("bank",{});
+function openBank(){speakToken++;if(synth)synth.cancel();stopListen();if(cur)cur.listenRun++;cur.prevMode=cur.mode;view="bank";render();scrollTo(0,0)}
+function renderBank(){
+  const sc=cur.sc,app=$("#app");
+  let main=`<div class="scene"><b>📚 Kalıp bankası</b>Bu sahnede ihtiyacın olabilecek diğer cümleler. 🔊 dinle, 🎤 ile söyle, puanını gör. Hepsi gerçek hayatta yerlilerin kullandığı şekilde.</div>`;
+  sc.bank.forEach((g,gi)=>{
+    main+=`<div class="card"><h3>${esc(g[0])}</h3>`;
+    g[1].forEach((it,ii)=>{const k=sc.id+"|"+gi+"|"+ii,s=bankScores[k];
+      main+=`<div class="ph-row"><div class="real" style="font-size:16px">${esc(it[0])}</div><div class="tr" style="font-size:14px;color:var(--mut)">${esc(it[1])}</div>${it[2]?`<div class="tip" style="margin-top:6px">💡 ${esc(it[2])}</div>`:""}<div class="tools"><button class="tb" data-bs="${gi}.${ii}">🔊</button><button class="tb" data-bs="${gi}.${ii}" data-slow="1">🐢 Yavaş</button><button class="tb" data-bm="${gi}.${ii}">🎤 Söyle</button>${s!=null?`<span class="tb" style="background:${s>=S.pass?"var(--okbg)":"var(--badbg)"};color:${s>=S.pass?"var(--ok)":"var(--bad)"}">${s>=S.pass?"✅":"🔁"} %${s}</span>`:""}</div><div class="small" id="bh-${gi}-${ii}"></div></div>`});
+    main+=`</div>`;
+  });
+  app.innerHTML=`<header><button class="iconbtn" id="back">←</button><h1>${sc.icon} ${esc(sc.title)}<small>Kalıp bankası · ${bankCount(sc)} cümle</small></h1><button class="iconbtn" id="trT">${S.showTR?"🇹🇷":"🙈"}</button></header>
+  <main class="${S.showTR?"":"hideTR"}">${main}<div class="row"><button class="btn" id="toScene">🎭 Sahneye dön</button></div></main>`;
+  const get=v=>{const [a,b]=v.split(".").map(Number);return [a,b,sc.bank[a][1][b]]};
+  $("#back").onclick=exitPlay;
+  $("#toScene").onclick=()=>{view="play";if(cur.prevMode==="listen")cur.mode="intro";render();scrollTo(0,0)};
+  $("#trT").onclick=()=>{S.showTR=!S.showTR;saveS();const y=scrollY;renderBank();scrollTo(0,y)};
+  app.querySelectorAll("[data-bs]").forEach(b=>b.onclick=()=>{const [,,it]=get(b.dataset.bs);speak(it[0],{slow:!!b.dataset.slow})});
+  app.querySelectorAll("[data-bm]").forEach(b=>b.onclick=async()=>{
+    const [gi,ii,it]=get(b.dataset.bm);const hint=$("#bh-"+gi+"-"+ii);b.textContent="🔴 Dinliyorum…";
+    try{const alts=await listen(accentOf(sc),t=>{hint.textContent="🗣️ “"+t+"”"});if(!alts.length)throw"no-speech";
+      const r=best([it[0]],alts);bankScores[sc.id+"|"+gi+"|"+ii]=r.score;LS.set("bank",bankScores);
+      const y=scrollY;renderBank();scrollTo(0,y);
+      const h2=$("#bh-"+gi+"-"+ii);h2.innerHTML="🗣️ "+r.disp.map((w,k)=>`<span class="${r.dispOk[k]?"w-ok":"w-bad"}">${esc(w)}</span>`).join(" ");
+      if(r.score>=S.pass)speak(r.score>=95?"Perfect!":"Nice!",{alt:true});
+    }catch(e){b.textContent="🎤 Söyle";hint.textContent=srError(e)}
+  });
+}
+
 /* ---------- App state ---------- */
 let view="home",cat="Tümü",cur=null;
 function stars(s){return s>=90?3:s>=75?2:s>=50?1:0}
@@ -527,6 +1033,7 @@ function starStr(s){const n=stars(s);return "★".repeat(n)+"☆".repeat(3-n)}
 function render(){
   const app=$("#app");
   if(view==="play"){renderPlay();return}
+  if(view==="bank"){renderBank();return}
   const cats=["Tümü",...new Set(SCENARIOS.map(s=>s.cat))];
   let body="";
   if(view==="home"){
@@ -536,7 +1043,7 @@ function render(){
     body+=`<div class="chips">${cats.map(c=>`<button class="chip ${c===cat?"on":""}" data-cat="${esc(c)}">${esc(c)}</button>`).join("")}</div><div class="grid">`;
     SCENARIOS.filter(s=>cat==="Tümü"||s.cat===cat).forEach(s=>{
       const p=progress[s.id];const n=s.lines.filter(l=>l[0]==="y").length;
-      body+=`<button class="sc" data-sc="${s.id}"><div class="ic">${s.icon}</div><div><div class="t">${esc(s.title)}<span class="flag">${s.acc==="UK"?"🇬🇧 UK":"🇺🇸 US"}</span></div><div class="m">${esc(s.cat)} · ${n} cevap</div></div><div class="st">${p!=null?starStr(p)+"<br><span class='small'>%"+p+"</span>":""}</div></button>`;
+      body+=`<button class="sc" data-sc="${s.id}"><div class="ic">${s.icon}</div><div><div class="t">${esc(s.title)}<span class="flag">${s.acc==="UK"?"🇬🇧 UK":"🇺🇸 US"}</span></div><div class="m">${esc(s.cat)} · ${n} cevap${s.bank?" · +"+bankCount(s)+" kalıp":""}</div></div><div class="st">${p!=null?starStr(p)+"<br><span class='small'>%"+p+"</span>":""}</div></button>`;
     });
     body+=`</div>`;
   } else if(view==="phrases"){
@@ -595,7 +1102,7 @@ function renderPlay(){
   if(c.mode==="intro"){
     panel=`<div class="ph"><span>Nasıl başlamak istersin?</span></div>
     <div class="small" style="margin-bottom:8px">${sc.acc==="UK"?"🇬🇧 Bu sahne İngiltere'de geçiyor.":"🇺🇸 Bu sahne Amerika'da geçiyor."} Karşındakini dinle, sonra 🎤 tuşuna basıp cevabını yüksek sesle söyle.</div>
-    <div class="row"><button class="btn" id="goPlay">🎭 Rol yap</button><button class="btn ghost" id="goListen">🎧 Önce dinle</button></div>`;
+    <div class="row"><button class="btn" id="goPlay">🎭 Rol yap</button><button class="btn ghost" id="goListen">🎧 Önce dinle</button></div>${sc.bank?`<div class="row"><button class="btn gray" id="openBank2">📚 Kalıp bankası: bu sahnede söyleyebileceğin ${bankCount(sc)} cümle daha</button></div>`:""}`;
   } else if(c.mode==="listen"){
     panel=`<div class="ph"><span>🎧 Diyaloğu dinliyorsun</span></div><div class="row"><button class="btn gray" id="stopListen">⏹ Durdur</button><button class="btn" id="goPlay">🎭 Şimdi rol yap</button></div>`;
   } else if(c.mode==="play"&&c.idx<total&&sc.lines[c.idx][0]==="y"&&!c.typing){
@@ -617,10 +1124,10 @@ function renderPlay(){
   } else if(c.mode==="end"){
     const avg=c.scores.length?Math.round(c.scores.reduce((a,b)=>a+b,0)/c.scores.length):0;
     main+=`<div class="end"><div class="big">${avg>=90?"🏆":avg>=75?"🎉":avg>=50?"👍":"💪"}</div><h2>Sahne tamamlandı!</h2><div class="stars">${starStr(avg)}</div><p>Ortalama telaffuz puanın: <b>%${avg}</b></p><p class="small">${avg>=75?"Harika iş! Bir sonraki sahneye geç ya da Türkçeyi gizleyip zor modda tekrar dene.":"Bir kez daha dene. Önce 🎧 dinle, sonra her cümleyi 🐢 yavaş dinleyip tekrarla."}</p></div>`;
-    panel=`<div class="row"><button class="btn ghost" id="again">🔁 Tekrar</button><button class="btn" id="home">Sahnelere dön</button></div>`;
+    panel=`${sc.bank?`<div class="row" style="margin-top:0"><button class="btn gray" id="openBank2">📚 Kalıp bankasıyla devam et (${bankCount(sc)} cümle)</button></div>`:""}<div class="row"><button class="btn ghost" id="again">🔁 Tekrar</button><button class="btn" id="home">Sahnelere dön</button></div>`;
   }
   const pct=Math.round((c.mode==="end"?total:c.idx)/total*100);
-  app.innerHTML=`<header><button class="iconbtn" id="back">←</button><h1>${sc.icon} ${esc(sc.title)}<small>${sc.acc==="UK"?"🇬🇧 İngiliz İngilizcesi":"🇺🇸 Amerikan İngilizcesi"} · ${esc(sc.cat)}</small></h1><button class="iconbtn" id="trT" title="Türkçe">${S.showTR?"🇹🇷":"🙈"}</button></header>
+  app.innerHTML=`<header><button class="iconbtn" id="back">←</button><h1>${sc.icon} ${esc(sc.title)}<small>${sc.acc==="UK"?"🇬🇧 İngiliz İngilizcesi":"🇺🇸 Amerikan İngilizcesi"} · ${esc(sc.cat)}</small></h1>${sc.bank?`<button class="iconbtn" id="openBank" title="Kalıp bankası">📚</button>`:""}<button class="iconbtn" id="trT" title="Türkçe">${S.showTR?"🇹🇷":"🙈"}</button></header>
   <div class="prog" style="margin-top:0"><i style="width:${pct}%"></i></div>
   <main class="${S.showTR?"":"hideTR"}">${main}</main>${panel?`<div class="panel ${S.showTR?"":"hideTR"}"><div class="in">${panel}</div></div>`:""}`;
   bindPlay();
@@ -635,6 +1142,7 @@ function bindPlay(){
   on("goListen",()=>runListen());
   on("stopListen",()=>{c.listenRun++;speakToken++;if(synth)synth.cancel();c.mode="intro";renderPlay()});
   on("again",()=>startScenario(c.sc.id));
+  on("openBank",()=>openBank());on("openBank2",()=>openBank());
   on("mic",()=>{if(c.state==="listening"){stopListen();return}doListen()});
   on("skip",()=>{c.scores.push(0);commitYou(c.sel,null)});
   on("next",()=>{commitYou(c.result.ti,c.result.score)});
@@ -686,7 +1194,7 @@ async function advance(){
   if(c.idx>=c.sc.lines.length){
     c.mode="end";
     const avg=c.scores.length?Math.round(c.scores.reduce((a,b)=>a+b,0)/c.scores.length):0;
-    if(progress[c.sc.id]==null||avg>progress[c.sc.id]){progress[c.sc.id]=avg;LS.set("progress",progress)}
+    if(avg>0&&(progress[c.sc.id]==null||avg>progress[c.sc.id])){progress[c.sc.id]=avg;LS.set("progress",progress)}
   }
   renderPlay();
 }
